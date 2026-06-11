@@ -1,0 +1,507 @@
+--- Página 1 ---
+
+Aula 2: Do Tema ao Problema
+A Etapa Crítica da Pesquisa em TI
+Bem-vindos à etapa mais desafiadora e crucial do processo de pesquisa científica. 
+Hoje vamos transformar suas ideias iniciais em um problema de pesquisa bem 
+definido, objetivos claros e uma justificativa convincente. Esta aula é o alicerce do seu 
+artigo científico.
+
+
+--- Página 2 ---
+
+Apresentação dos Resultados da Aula 1
+Compartilhando os 3 Problemas de Pesquisa Identificados
+É hora de colocar suas descobertas em destaque! Nesta sessão, teremos a oportunidade de compartilhar os problemas de pesquisa identificados na 
+tarefa da aula anterior.
+Sessão de Compartilhamento
+Reservaremos 30 minutos para que todos 
+possam apresentar os problemas de 
+pesquisa que identificaram como tarefa de 
+casa. Cada aluno terá a chance de mostrar 
+seu trabalho.
+Formato e Tempo
+Cada aluno deverá apresentar os três 
+problemas de pesquisa que identificou. 
+Você terá aproximadamente 2-3 minutos 
+para descrever brevemente cada um 
+deles.
+Objetivo da Sessão
+Esta é uma chance de:
+Compartilhar suas ideias.
+Receber feedback inicial da turma.
+Identificar temas promissores para 
+futuros estudos.
+Para os Apresentadores
+Apresente de forma clara e concisa cada 
+problema, explicando o contexto e por 
+que você o considera interessante. Foque 
+na essência da questão que deseja 
+investigar.
+Para a Turma
+Ouça atentamente as apresentações e 
+prepare-se para oferecer feedback 
+construtivo. Pense na viabilidade e 
+relevância de cada problema proposto.
+
+
+--- Página 3 ---
+
+Processo de Avaliação: Filtro e Lapidação
+Metodologia Eficiente para Feedback das Ideias
+Para garantir que o tempo de feedback seja o mais produtivo possível, utilizaremos um processo de avaliação em duas fases para as apresentações:
+FASE 1: Filtro de Exclusão - Os 3 "NÃOs" da Pesquisa
+NÃO-PESQUISÁVEL?
+Critério: O problema tem uma resposta 
+binária ou técnica direta?
+Por que eliminar: A pesquisa não deve ser 
+uma Tarefa de Implementação.
+Exemplo: "Instalar o Linux em servidores 
+Y" (É tarefa, não problema de pesquisa).
+NÃO-VIÁVEL?
+Critério: É possível coletar os dados em 11 
+semanas?
+Por que eliminar: Exige estudo longitudinal 
+ou acesso a dados confidenciais.
+Exemplo: "Analisar a evolução do Big Data 
+em todas as empresas do Brasil".
+NÃO-CIENTÍFICO?
+Critério: O problema é apenas uma opinião 
+pessoal?
+Por que eliminar: Precisa ser testada 
+(Quantitativo) ou embasada (Qualitativo) 
+em dados.
+Exemplo: "A linguagem Python é melhor 
+que Java para Data Science".
+FASE 2: Seleção e Lapidação - Os 3 Critérios de Um Bom Problema
+01
+CLAREZA
+O problema é formulado como uma Pergunta?
+02
+ALINHAMENTO
+O problema usa o conhecimento técnico ou 
+interesse profissional/acadêmico do aluno?
+03
+CONTRIBUIÇÃO
+O tema é novo, original e o suficiente para ser 
+relevante?
+
+
+--- Página 4 ---
+
+Recapitulação: IMRaD – O Roteiro do Nosso Artigo
+Antes de avançarmos, é fundamental relembrar a estrutura IMRaD que 
+guiará todo o seu trabalho científico. Este modelo não é apenas uma 
+convenção acadêmica – é o DNA da comunicação científica em TI.
+Cada seção tem um propósito específico e responde a uma pergunta 
+essencial do leitor. Compreender essa estrutura desde o início facilita 
+enormemente o processo de escrita e garante que seu trabalho tenha 
+coerência lógica.
+A Estrutura Científica
+Introduction: Contexto, problema e objetivos
+Methods: Como a pesquisa foi conduzida
+Results: O que foi descoberto
+Discussion: Interpretação e implicações
+Hoje focamos especificamente na Introduction – onde tudo começa.
+
+
+--- Página 5 ---
+
+Foco: Escolhendo um Tema 
+Rápido e Viável
+Otimização do Tempo
+Você tem um semestre para concluir 
+este trabalho. A escolha estratégica 
+do tema pode economizar meses de 
+trabalho ou criar obstáculos 
+desnecessários.
+Viabilidade Técnica
+Escolha temas onde você já possui 
+acesso a dados, ferramentas ou 
+ambientes de teste. Evite 
+dependências externas complexas.
+Interesse Genuíno
+Selecione algo que realmente desperta sua curiosidade. Você passará meses 
+imerso neste tema – que seja algo motivador.
+A regra de ouro: não escolha o tema mais ambicioso, escolha o tema mais executável 
+com os recursos e tempo disponíveis.
+
+
+--- Página 6 ---
+
+Onde Buscar: Fontes de Ideias no Seu Dia a Dia
+Estágio Profissional
+Problemas reais enfrentados na 
+empresa são excelentes fontes. 
+Aquele processo lento, sistema legado 
+ou falha recorrente pode ser seu tema 
+de pesquisa.
+Projetos Acadêmicos
+Disciplinas anteriores frequentemente 
+geram questões não respondidas. 
+Aquele trabalho de banco de dados ou 
+redes pode esconder um problema 
+interessante.
+Experiência Profissional
+Se você já trabalha na área, observe 
+os desafios diários. Bugs recorrentes, 
+gargalos de performance e 
+dificuldades de integração são 
+oportunidades.
+Dica Prática: Reserve 15 minutos hoje para listar 5 problemas que você observou nos últimos meses em ambientes de TI. Um deles pode ser 
+seu tema.
+
+
+--- Página 7 ---
+
+Vantagem Imediata: Dados Já Coletados
+O Tesouro Escondido nos Dados Existentes
+Uma das maiores dificuldades em pesquisa é a coleta de dados. Se você tem acesso a 
+logs de sistema, relatórios de performance, configurações de infraestrutura ou bases 
+de dados reais, você já tem 50% do trabalho pronto.
+Exemplos Práticos
+Logs de servidor: Análise de padrões de falha ou uso
+Métricas de aplicação: Performance e otimização
+Tickets de suporte: Problemas recorrentes
+Configurações de rede: Segurança e eficiência
+Dados reais tornam sua pesquisa mais relevante e aplicável ao mercado.
+
+
+--- Página 8 ---
+
+O Funil da Pesquisa
+Da Área ao Nicho Específico
+Área Ampla
+Exemplo: Segurança da Informação – tema muito abrangente para 
+um artigo de graduação.
+Subárea Específica
+Refinamento: Autenticação em aplicações web – ainda precisa de 
+mais foco.
+Problema Delimitado
+Foco: Autenticação multifator em sistemas de e-commerce de 
+pequeno porte.
+Nicho de Pesquisa
+Específico: Impacto da implementação de 2FA na taxa de conversão 
+de compras em e-commerce.
+Observe como cada etapa torna o tema mais específico, viável e pesquisável. Este processo de afunilamento é essencial para um problema de 
+pesquisa bem formulado.
+
+
+--- Página 9 ---
+
+O Problema de Pesquisa: A 
+Pergunta Central
+O problema de pesquisa é a espinha dorsal do seu artigo científico. Tudo mais – 
+objetivos, metodologia, justificativa – deriva desta pergunta central.
+Um problema de pesquisa bem formulado é uma pergunta específica que seu trabalho 
+se propõe a responder. Não é um tema amplo, não é uma área de interesse – é uma 
+questão clara e delimitada que orienta toda a investigação.
+Pense no problema como o GPS da sua pesquisa: ele indica exatamente onde você 
+quer chegar e ajuda a evitar desvios desnecessários durante o percurso acadêmico.
+Formato recomendado: Transforme seu tema em uma pergunta que comece 
+com "Como...", "Qual...", "De que forma..." ou "Em que medida...".
+
+
+--- Página 10 ---
+
+Regra 1: O Problema Deve Ser Claro e Específico
+1 ❌ Problema Vago
+"Como melhorar a segurança em sistemas web?"
+Problema: Muito amplo, sem foco definido, impossível de 
+responder em um artigo.
+2 ✅ Problema Específico
+"Qual o impacto da implementação de autenticação OAuth 2.0 no 
+tempo de resposta de APIs RESTful em aplicações Node.js?"
+Qualidade: Define tecnologia, contexto e métrica mensurável.
+Elementos de Clareza
+Tecnologia ou método específico
+Contexto ou ambiente definido
+Variável mensurável
+Escopo temporal ou espacial
+Teste de Especificidade
+Pergunte-se: outra pessoa consegue entender exatamente o que você 
+vai pesquisar apenas lendo o problema? Se a resposta for não, refine 
+ainda mais.
+
+
+--- Página 11 ---
+
+Regra 2: O Problema Deve Ser 
+Relevante
+Impacto Real em Tecnologia da Informação
+1 Relevância Prática
+Resolve um problema real enfrentado por profissionais ou empresas de TI? 
+Contribui para melhorar processos, reduzir custos ou aumentar eficiência?
+2 Relevância Acadêmica
+Preenche uma lacuna no conhecimento existente? Atualiza pesquisas anteriores 
+com novas tecnologias ou contextos?
+3 Relevância Social
+Tem potencial de impactar positivamente usuários finais, comunidades ou a 
+sociedade? Considera aspectos de acessibilidade, inclusão ou 
+sustentabilidade?
+Uma pesquisa relevante justifica o tempo e recursos investidos. Questione sempre: 
+"Por que alguém deveria se importar com esta resposta?"
+
+
+--- Página 12 ---
+
+Regra 3: O Problema Deve Ser Respondível
+Viabilidade é Essencial
+Critérios de Viabilidade
+Tempo: Pode ser respondido em um semestre?
+Recursos: Você tem acesso às ferramentas necessárias?
+Dados: É possível coletar ou acessar os dados?
+Competências: Você domina ou pode aprender as técnicas?
+Escopo: Não é nem trivial demais, nem impossível demais?
+Sinais de Alerta
+Evite problemas que:
+Requerem acesso a dados confidenciais indisponíveis
+Dependem de aprovações corporativas complexas
+Necessitam de infraestrutura cara ou inacessível
+Exigem conhecimento de múltiplas áreas avançadas
+Têm variáveis impossíveis de controlar ou medir
+Teste prático: Você consegue descrever em 3 passos como vai coletar dados para responder seu problema? Se não conseguir, revise o 
+escopo.
+
+
+--- Página 13 ---
+
+Objetivo Geral: Onde Queremos 
+Chegar
+A Meta Única
+O objetivo geral é a declaração ampla do que você pretende alcançar com sua 
+pesquisa. Ele deve estar diretamente alinhado com o problema de pesquisa – é a 
+resposta em forma de ação.
+1 Estrutura do Objetivo Geral
+Comece sempre com um verbo no infinitivo que indique a ação principal:
+Analisar o impacto de...
+Avaliar a eficácia de...
+Comparar técnicas de...
+Desenvolver um método para...
+Investigar a relação entre...
+2 Exemplo Prático
+Problema: Qual o impacto da containerização Docker na eficiência de deploy 
+de aplicações web?
+Objetivo Geral: Avaliar o impacto da containerização Docker nos processos de 
+deploy de aplicações web em ambientes de produção.
+
+
+--- Página 14 ---
+
+Objetivos Específicos: Os Passos para a Resposta
+Se o objetivo geral é o destino final, os objetivos específicos são as etapas da jornada. Eles decompõem o objetivo geral em ações menores, 
+concretas e sequenciais que, juntas, permitem alcançar a meta principal.
+Revisão
+Mapear o estado da arte e fundamentação teórica
+Preparação
+Configurar ambiente e definir metodologia
+Execução
+Coletar e processar dados ou implementar solução
+Análise
+Interpretar resultados e validar hipóteses
+Exemplo de Objetivos Específicos
+Identificar as principais ferramentas de containerização utilizadas no mercado1.
+Configurar ambientes de teste com e sem Docker em cenários equivalentes2.
+Medir tempo de deploy, uso de recursos e taxa de falhas em ambos ambientes3.
+Comparar estatisticamente os resultados obtidos nos diferentes cenários4.
+
+
+--- Página 15 ---
+
+A Relação Lógica: Problema → Objetivos
+O Alinhamento Científico
+1
+Problema
+A pergunta que precisa ser respondida
+2
+Objetivo Geral
+O que fazer para responder a pergunta
+3
+Objetivos Específicos
+Como fazer passo a passo
+4
+Metodologia
+Ferramentas e técnicas para executar
+Coerência é Fundamental
+Cada objetivo específico deve contribuir diretamente para alcançar o 
+objetivo geral. E o objetivo geral deve responder claramente ao 
+problema de pesquisa.
+Se você remove um objetivo específico e ainda consegue responder ao 
+problema, esse objetivo provavelmente é desnecessário. Se você 
+remove um e não consegue mais responder, ele é essencial.
+Teste de Consistência
+Leia em voz alta: "Para responder [problema], vou [objetivo geral], 
+fazendo [objetivo específico 1], depois [objetivo específico 2]..."
+Se essa sequência fizer sentido lógico, seu alinhamento está correto.
+
+
+--- Página 16 ---
+
+Justificativa: Por Que Investir Tempo Nesta Pesquisa?
+A justificativa é onde você convence o leitor (e a banca) de que sua pesquisa vale a pena. Não é apenas descrever o que você vai fazer, mas 
+argumentar por que isso importa.
+1 Relevância Profissional
+Como sua pesquisa impacta a prática profissional em TI? Quais problemas reais ela ajuda a resolver?
+Exemplo: "Empresas de e-commerce perdem 30% das conversões devido a processos de autenticação complexos..."
+2 Lacuna no Conhecimento
+O que ainda não foi pesquisado ou precisa ser atualizado? Por que estudos anteriores são insuficientes?
+Exemplo: "Estudos sobre OAuth focam em segurança, mas negligenciam o impacto em performance..."
+3 Contribuição Esperada
+Que conhecimento novo sua pesquisa vai gerar? Como profissionais ou pesquisadores poderão usar seus resultados?
+Exemplo: "Esta pesquisa fornecerá métricas objetivas para auxiliar desenvolvedores na escolha..."
+
+
+--- Página 17 ---
+
+A Hipótese: Resposta Tentativa e Testável
+Quando Aplicável
+O Que é uma Hipótese?
+Uma hipótese é uma resposta provisória ao problema de 
+pesquisa, formulada antes de coletar dados. Ela é baseada em 
+teoria e observações preliminares, e deve ser testável 
+empiricamente.
+Nem toda pesquisa precisa de hipótese explícita. Estudos 
+exploratórios ou descritivos geralmente não têm. Mas pesquisas 
+experimentais ou correlacionais se beneficiam enormemente 
+dela.
+Estrutura de uma Boa Hipótese
+Modelo: "Se [condição X], então [resultado Y], porque [mecanismo Z]."
+Exemplo em TI:
+"A implementação de cache Redis reduzirá o tempo de resposta de 
+consultas ao banco de dados em pelo menos 40%, pois elimina queries 
+redundantes e mantém dados frequentes em memória de alta velocidade."
+Dica: Sua hipótese pode estar errada ao final – e tudo bem! Refutar uma hipótese também é um resultado científico válido e importante.
+
+
+--- Página 18 ---
+
+Variáveis e Conceitos-Chave
+O Que Será Medido ou Analisado
+Variável Independente
+O fator que você manipula ou altera 
+intencionalmente no estudo. É a causa 
+presumida.
+Exemplo: Tipo de algoritmo de 
+criptografia utilizado.
+Variável Dependente
+O resultado que você mede e que 
+supostamente é afetado pela variável 
+independente. É o efeito observado.
+Exemplo: Tempo de processamento da 
+criptografia.
+Variáveis de Controle
+Fatores que precisam ser mantidos 
+constantes para não interferir nos 
+resultados.
+Exemplo: Hardware utilizado, tamanho 
+dos dados, ambiente de teste.
+Definir claramente suas variáveis é crucial para a metodologia. Quanto mais precisas as definições, mais replicável e confiável será sua pesquisa.
+Conceitos-chave são os termos técnicos centrais que precisam ser definidos operacionalmente. Por exemplo: o que exatamente você considera 
+"performance"? Tempo de resposta? Throughput? Latência?
+
+
+--- Página 19 ---
+
+O Título Provisório
+Preciso e Impactante
+O título do seu artigo é a primeira impressão que o leitor terá. Ele deve ser informativo, atrair atenção e comunicar claramente o tema da pesquisa. Um 
+bom título científico equilibra precisão técnica e clareza comunicativa.
+Características de um Bom Título
+Contém palavras-chave da área de estudo
+Indica o escopo e contexto da pesquisa
+Tem entre 10 e 15 palavras
+Evita jargões excessivamente técnicos
+Não usa frases interrogativas
+Armadilhas a Evitar
+Títulos genéricos: "Estudo sobre Segurança"
+Títulos vagos: "Uma Análise de Sistemas"
+Títulos muito longos (mais de 20 palavras)
+Siglas não explicadas no título
+Promessas exageradas ou sensacionalismo
+Exemplo: "Análise Comparativa do Impacto de Algoritmos de Machine Learning na Detecção de Intrusões em Redes Corporativas"
+
+
+--- Página 20 ---
+
+Checklist da Proposta Inicial
+Problema, Objetivos e Justificativa Prontos?
+Problema de Pesquisa Validado
+É uma pergunta clara e específica?
+É relevante para a área de TI?
+É respondível com os recursos 
+disponíveis?
+Está bem delimitado em escopo?
+Objetivos Bem Definidos
+O objetivo geral responde ao 
+problema?
+Os objetivos específicos são 
+sequenciais e lógicos?
+Todos começam com verbos no 
+infinitivo?
+Juntos, formam um caminho 
+coerente?
+Justificativa Convincente
+Explica a relevância prática da 
+pesquisa?
+Identifica lacuna no conhecimento 
+existente?
+Descreve a contribuição esperada?
+Convence o leitor do valor do 
+estudo?
+Próximo passo: Se você respondeu "sim" a todas as perguntas acima, sua proposta inicial está sólida e você pode avançar para a 
+metodologia!
+
+
+--- Página 21 ---
+
+Workshop: Apresentação Rápida da Ideia
+Sessão de Pitch – 3 Minutos por Aluno
+01
+Apresente seu Tema (30 segundos)
+Contextualize brevemente a área e o fenômeno 
+que você quer estudar.
+02
+Declare o Problema (45 segundos)
+Apresente sua pergunta de pesquisa de forma 
+clara e direta.
+03
+Explique os Objetivos (45 segundos)
+Descreva rapidamente o objetivo geral e 2-3 
+objetivos específicos principais.
+04
+Justifique a Relevância (30 segundos)
+Por que este tema importa? Qual impacto esperado?
+05
+Receba Feedback (30 segundos)
+Ouça sugestões rápidas da turma e do professor para aprimorar sua 
+proposta.
+Este exercício simula apresentações acadêmicas e profissionais reais. Pratique comunicar suas ideias de forma concisa, clara e impactante. Anote os 
+feedbacks recebidos – eles serão valiosos para refinar sua proposta.
+
+
+--- Página 22 ---
+
+Tarefa Final: Redação da Proposta
+Capítulo 9 do Manual Prático de Metodologia
+Sua Missão para a Próxima Aula
+Agora é hora de transformar todo o aprendizado desta aula em texto 
+formal. Você deve redigir a seção de Introdução do seu artigo, 
+contendo:
+Contextualização do tema (1-2 parágrafos) 1.
+Problema de pesquisa claramente formulado 2.
+Objetivo geral e objetivos específicos 3.
+Justificativa completa e convincente 4.
+Hipótese (se aplicável) 5.
+1 Formato
+2-3 páginas, seguindo as normas ABNT. 
+Use o template fornecido no ambiente 
+virtual.
+2 Prazo
+Entrega até a próxima aula. Envie em 
+formato PDF pelo sistema de gestão 
+acadêmica.
+3 A valiação
+Será avaliada a clareza, coerência 
+lógica, viabilidade e adequação às 
+regras discutidas.
+"A melhor maneira de começar a escrever é... começar. Sua primeira versão não precisa ser perfeita – ela precisa existir. Depois refinamos juntos!"

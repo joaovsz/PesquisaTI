@@ -1,0 +1,615 @@
+--- Página 1 ---
+
+Aula 3: O Pilar da Pesquisa
+Revisão da Literatura - RL
+A revisão de literatura é o alicerce que sustenta toda pesquisa científica de qualidade. 
+Nesta aula, você aprenderá a construir uma RL rigorosa, identificar lacunas de 
+pesquisa e utilizar as fontes acadêmicas de forma ética e eficaz.
+
+
+--- Página 2 ---
+
+Recapitulando: A Base da Sua Pesquisa
+Problema de Pesquisa
+A questão central que motiva seu estudo e 
+define o foco da investigação científica.
+Objetivos
+O que você pretende alcançar com a 
+pesquisa, dividido em geral e específicos.
+Justificativa
+Por que sua pesquisa é relevante para a 
+academia e a sociedade.
+Estes três elementos formam o tripé inicial de qualquer trabalho acadêmico. A Revisão de Literatura vem agora para fundamentar e validar essas 
+escolhas, demonstrando que você conhece o campo de estudo e pode contribuir com algo novo.
+
+
+--- Página 3 ---
+
+Apresentação da Tarefa Aula 
+Anterior
+Compartilhando os Resultados das Aulas 2
+Antes de mergulharmos na Revisão de Literatura, vamos dedicar um tempo para que 
+vocês apresentem os resultados das tarefas das aulas anteriores. Esta é uma 
+oportunidade valiosa de aprendizado coletivo e feedback.
+T AREF A DA AULA 2: Redação da Proposta
+Apresentação da seção de Introdução redigida
+Elementos avaliados:
+Contextualização do tema (1-2 parágrafos)
+Problema de pesquisa claramente formulado
+Objetivo geral e objetivos específicos
+Justificativa completa e convincente
+Hipótese (se aplicável)
+Tempo: 30 minutos
+Dinâmica da Apresentação
+Cada aluno terá 3-4 minutos para apresentar
+Foco na clareza e objetividade
+Feedback construtivo dos colegas e professor
+Anotações para melhorias futuras
+Por Que Esta Etapa é Importante?
+Valida o aprendizado das aulas anteriores
+Identifica pontos que precisam ser reforçados
+Cria base sólida para a Revisão de Literatura
+Desenvolve habilidades de apresentação acadêmica
+
+
+--- Página 4 ---
+
+Rubrica de Avaliação da Introdução
+Para garantir que sua proposta de pesquisa esteja sólida, utilizaremos os seguintes critérios para avaliar a apresentação da sua Introdução:
+Elemento Critérios de Aprovação Pontos de Alerta
+1. Contextualização do Tema Clara, atualizada e relevante para o cenário de TI. Muito ampla, vaga ou sem foco específico em 
+TI.
+2. Problema de Pesquisa Formulado como pergunta clara, objetiva e viável. É uma afirmação, ou exige acesso inviável a 
+dados.
+3. Objetivo Geral Usa verbo de ação científica e reflete o problema. Verbo fraco/não científico, ou desalinhado ao 
+problema.
+4. Objetivos Específicos Passos lógicos, sequenciais e mensuráveis para o 
+objetivo geral.
+Apenas lista de tarefas, muitos objetivos ou 
+complexos.
+5. Justificativa Demonstra impacto triplo: Academia, Indústria de TI e 
+Social.
+Baseada em interesse pessoal ou apenas na 
+novidade tecnológica.
+6. Hipótese (se aplicável) Afirmação testável, baseada em teoria ou observação 
+prévia.
+Ausente quando necessária ou obviamente 
+verdadeira.
+
+
+--- Página 5 ---
+
+Para Que Serve a Revisão de Literatura?
+Contexto
+Posiciona sua pesquisa no panorama científico atual, mostrando o que 
+já foi estudado.
+Rigor
+Demonstra que você domina o campo e conhece as principais 
+discussões teóricas.
+Lacuna
+O mais importante: identifica o que ainda não foi explorado e justifica 
+sua contribuição.
+A RL não é apenas um resumo de artigos. É uma ferramenta estratégica que valida seu problema de pesquisa, demonstra expertise e aponta 
+caminhos inexplorados. Sem uma RL sólida, sua pesquisa carece de fundamento científico.
+
+
+--- Página 6 ---
+
+RL Tipo 1: Narrativa
+A revisão narrativa oferece uma visão geral e qualitativa sobre um tema, sem seguir um protocolo rígido de busca. É mais flexível e interpretativa, 
+permitindo ao pesquisador explorar o campo de forma ampla.
+Características
+Busca não sistemática de artigos
+Seleção baseada na experiência do pesquisador
+Análise qualitativa e interpretativa
+Útil para temas emergentes ou pouco explorados
+Quando Usar
+Fase inicial da pesquisa
+Contextualização ampla do tema
+Discussão teórica de conceitos
+Áreas com pouca produção científica
+
+
+--- Página 7 ---
+
+Como Fazer uma RL Narrativa: 
+Passo a Passo
+Metodologia Baseada em Rother (2007)
+A revisão narrativa, segundo Rother (2007), é uma publicação ampla e apropriada para 
+descrever e discutir o desenvolvimento de um determinado assunto, sob ponto de 
+vista teórico ou contextual.
+Etapas da Revisão Narrativa:
+01
+Definição do Tema e Escopo
+Delimite claramente o tema de 
+interesse
+Estabeleça o período temporal (ex: 
+últimos 10 anos)
+Defina o escopo: conceitual, teórico 
+ou aplicado
+02
+Estratégia de Busca Flexível
+Use múltiplas bases de dados
+Combine diferentes palavras-chave
+Inclua literatura cinzenta (teses, 
+relatórios)
+Não se limite a protocolos rígidos
+03
+Seleção Baseada na Experiência
+Priorize trabalhos seminais da área
+Inclua autores reconhecidos
+Considere relevância teórica sobre 
+quantidade
+Use julgamento crítico na seleção
+04
+Análise e Síntese Interpretativa
+Organize por temas ou 
+cronologicamente
+Identifique convergências e 
+divergências
+Analise criticamente as contribuições
+Construa narrativa coerente
+05
+Redação da Revisão
+Introdução: contexto e objetivos
+Desenvolvimento: discussão temática
+Conclusão: síntese e lacunas identificadas
+Referências: fontes utilizadas
+Vantagens da RL 
+Narrativa:
+Flexibilidade na busca e 
+seleção
+Adequada para temas 
+emergentes
+Permite análise interpretativa 
+profunda
+Útil para contextualização 
+ampla
+Limitações:
+Possível viés de seleção
+Menor rigor metodológico
+Dificuldade de replicação
+Subjetividade na análise
+
+
+--- Página 8 ---
+
+RL Tipo 2: Sistemática
+O Padrão Ouro do Rigor Científico
+A revisão sistemática é o método mais rigoroso e replicável para mapear o conhecimento científico. Segue um protocolo explícito e reproduzível, 
+garantindo transparência e minimizando vieses na seleção de estudos.
+01
+Definição da Questão de Pesquisa
+Formular a pergunta clara e específica que guiará toda a revisão.
+02
+Protocolo de Busca
+Estabelecer bases de dados, palavras-chave e critérios de 
+inclusão/exclusão.
+03
+Seleção e Extração
+Aplicar critérios rigorosos para filtrar e analisar os artigos encontrados.
+04
+Síntese dos Resultados
+Consolidar achados, identificar padrões e apontar lacunas de 
+conhecimento.
+Para trabalhos de TCC e dissertações, a revisão sistemática é altamente recomendada, pois confere credibilidade metodológica e demonstra domínio 
+das práticas científicas estabelecidas.
+
+
+--- Página 9 ---
+
+Como Fazer uma RL Sistemática: 
+Protocolo PRISMA
+Metodologia Baseada em Moher et al. (2009)
+A revisão sistemática segue o protocolo PRISMA (Preferred Reporting Items for 
+Systematic Reviews and Meta-Analyses), desenvolvido por Moher et al. (2009), 
+garantindo transparência, rigor e reprodutibilidade.
+As 4 Fases do Protocolo PRISMA:
+F ASE 1: IDENTIFICAÇÃO
+Definir questão de pesquisa específica (formato PICO)
+Estabelecer critérios de inclusão/exclusão
+Selecionar bases de dados relevantes
+Desenvolver estratégia de busca padronizada
+Documentar todas as strings de busca utilizadas
+F ASE 2: TRIAGEM
+Remover duplicatas automaticamente
+Triagem por título e resumo (2 revisores independentes)
+Aplicar critérios de elegibilidade
+Resolver discordâncias por consenso
+Documentar razões para exclusão
+F ASE 3: ELEGIBILIDADE
+Leitura completa dos textos selecionados
+Avaliação rigorosa dos critérios de inclusão
+Avaliação da qualidade metodológica
+Extração de dados padronizada
+Registro de estudos excluídos com justificativas
+F ASE 4: INCLUSÃO
+Síntese qualitativa dos estudos incluídos
+Análise crítica dos resultados
+Identificação de lacunas e limitações
+Meta-análise (quando aplicável)
+Elaboração do fluxograma PRISMA
+Fluxograma PRISMA - Exemplo:
+Registros identificados (n=1.250) → Após remoção de duplicatas (n=890) → Triagem 
+por título/resumo (n=890) → Textos completos avaliados (n=45) → Estudos incluídos 
+na síntese (n=15)
+Critérios de Qualidade:
+Protocolo registrado previamente
+Busca abrangente e sistemática
+Seleção por dupla revisão independente
+Avaliação crítica da qualidade dos estudos
+Síntese transparente e reproduzível
+Vantagens:
+Máximo rigor metodológico
+Resultados confiáveis e válidos
+Processo totalmente reproduzível
+Reconhecimento acadêmico internacional
+Base sólida para contribuições originais
+
+
+--- Página 10 ---
+
+Onde os Artigos de TI Estão?
+Bases Gratuitas e Acessíveis
+Google Scholar
+Ponto de partida para busca ampla. Use 
+operadores booleanos (AND, OR) e aspas para 
+termos exatos.
+arXiv
+Pré-prints de pesquisas recentes em IA, ML e 
+Ciência da Computação.
+ACM Digital Library (Acesso Básico)
+Acesso básico a conteúdos focados em 
+Computação. Essencial para áreas como IA, 
+HCI, Segurança, Redes.
+DOAJ (Directory of Open Access 
+Journals)
+Coleção de periódicos científicos de acesso 
+aberto, revisados por pares e de alta qualidade.
+ResearchGate
+Rede social para cientistas e pesquisadores. 
+Permite compartilhar pesquisas, seguir colegas 
+e fazer perguntas.
+Semantic Scholar
+Mecanismo de busca de artigos científicos 
+gratuito, impulsionado por IA, que destaca 
+informações importantes.
+DBLP (Computer Science 
+Bibliography)
+Base de dados abrangente sobre ciência da 
+computação. Ótima para identificar autores, 
+publicações e conferências.
+SciELO (Scientific Electronic Library 
+Online)
+Biblioteca eletrônica de periódicos científicos 
+brasileiros e latino-americanos de acesso 
+aberto.
+Atenção: Estas bases são gratuitas e acessíveis para todos os estudantes,
+
+
+--- Página 11 ---
+
+A Chave: Palavras-Chave e 
+Operadores Booleanos
+A construção de uma string de busca eficaz é fundamental para encontrar artigos 
+relevantes sem desperdiçar tempo. Os operadores booleanos permitem combinar 
+termos e refinar resultados com precisão cirúrgica.
+AND
+Restringe a busca exigindo que todos 
+os termos apareçam.
+Exemplo: "machine learning" AND 
+"healthcare"
+OR
+Expande a busca incluindo qualquer 
+dos termos mencionados.
+Exemplo: "software" OR "application"
+NOT
+Exclui resultados que contenham o termo especificado.
+Exemplo: "AI" NOT "gaming"
+Combine operadores para criar buscas sofisticadas: ("artificial intelligence" OR 
+"machine learning") AND "education" NOT "games". Use aspas para termos compostos 
+e parênteses para agrupar lógicas complexas.
+
+
+--- Página 12 ---
+
+O Funil da Seleção
+Da Busca Bruta ao Artigo Relevante
+Busca Inicial
+String de busca nas bases de dados: centenas ou milhares de resultados.
+Filtro por Título
+Leitura rápida dos títulos para eliminar artigos claramente irrelevantes.
+Análise de Resumos
+Leitura dos abstracts dos artigos restantes para verificar alinhamento.
+Leitura Completa
+Leitura integral dos artigos selecionados para extração de informações.
+Corpus Final
+Conjunto refinado de 5-15 artigos que fundamentarão sua pesquisa.
+Este processo de filtragem progressiva é essencial para garantir qualidade e relevância. Documente cada etapa: quantos artigos foram encontrados, 
+quantos eliminados em cada fase e os critérios aplicados. Essa transparência é crucial em revisões sistemáticas.
+
+
+--- Página 13 ---
+
+O Foco: Encontrar a Âncora Teórica
+A âncora teórica é o conjunto de conceitos, modelos e frameworks que 
+sustentam seu problema de pesquisa. Não se trata apenas de citar 
+autores, mas de construir um alicerce conceitual sólido.
+Como Identificar
+Quais teorias são mais citadas na área?
+Que modelos explicam fenômenos similares?
+Quais autores são referências obrigatórias?
+Como esses conceitos se relacionam com seu problema?
+Sua âncora teórica deve aparecer explicitamente no referencial teórico e conectar-se diretamente aos seus objetivos de pesquisa. Ela não é 
+decorativa — é a lente através da qual você interpretará seus dados.
+
+
+--- Página 14 ---
+
+Objetivo 1: Identificando a Lacuna de Pesquisa
+O Research Gap que Justifica Seu Trabalho
+A lacuna de pesquisa é o espaço vazio no conhecimento científico que sua pesquisa pretende preencher. Identificá-la de forma clara e convincente é 
+o que transforma um trabalho comum em uma contribuição relevante.
+Lacuna Teórica
+Ausência de teorias ou modelos que expliquem determinado 
+fenômeno na sua área.
+Lacuna Empírica
+Falta de estudos aplicados em contextos específicos (geográficos, 
+setoriais, temporais).
+Lacuna Metodológica
+Necessidade de novas abordagens, técnicas ou instrumentos de 
+pesquisa.
+Lacuna Prática
+Problemas reais da indústria ou sociedade que carecem de soluções 
+científicas.
+Ao escrever sua revisão, use frases como: "Embora diversos estudos abordem X, ainda não se explorou Y..." ou "A literatura carece de pesquisas que 
+investiguem Z no contexto brasileiro..."
+
+
+--- Página 15 ---
+
+Objetivo 2: Construindo o Estado 
+da Arte
+O Estado da Arte é um mapeamento abrangente do conhecimento mais recente e 
+avançado sobre seu tema. Diferente de uma simples revisão, ele demonstra evolução 
+histórica, tendências atuais e direcionamentos futuros da área.
+Origens
+Trabalhos seminais e primeiras pesquisas (décadas passadas)
+Consolidação
+Desenvolvimento de teorias e métodos estabelecidos
+Expansão
+Aplicações em novos contextos e áreas adjacentes
+Fronteira Atual
+Pesquisas dos últimos 3-5 anos e tendências emergentes
+Para construir um estado da arte convincente, organize os artigos cronologicamente e 
+tematicamente, mostrando como o conhecimento evoluiu. Priorize publicações 
+recentes (últimos 5 anos), mas não ignore os clássicos que fundamentaram o campo.
+
+
+--- Página 16 ---
+
+Teorias Comuns em TI
+T AM e UT AUT: Exemplos de Âncoras Teóricas
+T AM - Technology Acceptance Model
+Proposto por Fred Davis (1989), explica como usuários aceitam e usam 
+tecnologias.
+Utilidade Percebida: O quanto a tecnologia melhora o desempenho
+Facilidade de Uso: O quanto é fácil utilizá-la
+Muito usado em estudos de adoção de sistemas
+UT AUT - Unified Theory of Acceptance
+Venkatesh et al. (2003) unificaram 8 teorias em um modelo mais 
+completo.
+Expectativa de Desempenho e Esforço
+Influência Social e Condições Facilitadoras
+Considera fatores moderadores (idade, gênero, experiência)
+Estas teorias são exemplos de como frameworks consolidados podem fundamentar pesquisas em TI. Busque identificar qual teoria melhor ancora 
+seu problema de pesquisa.
+
+
+--- Página 17 ---
+
+Fichamento Eficaz
+O Que Anotar em Cada Artigo
+O fichamento é sua memória externa da revisão de literatura. Um bom fichamento 
+permite recuperar informações rapidamente e identificar padrões entre diferentes 
+estudos. Use ferramentas como Mendeley, Zotero ou planilhas.
+Problema/Objetivo
+Qual pergunta o artigo tenta responder? Qual é seu objetivo principal?
+Método
+Qual abordagem metodológica? Qualitativa, quantitativa, mista? Quais técnicas?
+Principais Resultados
+Quais foram as descobertas mais importantes e suas implicações?
+Lacunas Identificadas
+O que os próprios autores apontam como limitações ou trabalhos futuros?
+Modelo de Fichamento: [Autores (Ano)] | Título | Base de Dados | Problema | 
+Método | Resultados | Lacunas | Citações Relevantes | Palavras-chave
+
+
+--- Página 18 ---
+
+Como Citar e Referenciar
+A Responsabilidade Acadêmica
+Citar corretamente não é apenas uma formalidade — é um dever ético 
+que reconhece o trabalho de outros pesquisadores e permite que 
+leitores acessem suas fontes.
+Por Que Citar?
+Dar crédito aos autores originais 1.
+Permitir verificação das informações 2.
+Demonstrar conhecimento da literatura 3.
+Evitar plágio e suas consequências 4.
+Construir credibilidade científica 5.
+Toda afirmação que não seja de conhecimento geral ou resultado de sua própria pesquisa deve ser citada. Inclua citações ao parafrasear ideias, usar 
+dados específicos, mencionar teorias ou reproduzir argumentos de outros autores.
+
+
+--- Página 19 ---
+
+Normas ABNT
+Padrão Brasileiro de Citação
+As normas da Associação Brasileira de Normas Técnicas (ABNT), especialmente a NBR 6023, são o padrão para trabalhos acadêmicos no Brasil. Elas 
+garantem uniformidade na apresentação de citações e referências, facilitando a organização e localização das fontes utilizadas.
+1 Citação Indireta (Paráfrase)
+Reproduz a ideia do autor com suas próprias palavras.
+Exemplos:
+- Segundo Silva (2023), o desenvolvimento sustentável é um 
+desafio global.
+- O desenvolvimento sustentável é um desafio global (SILVA, 
+2023).
+2 Citação Direta Curta (até 3 linhas)
+Transcreve literalmente o trecho, entre aspas, com autor, ano e 
+página.
+Exemplo:
+"A leitura é uma fonte inesgotável de conhecimento" (FREIRE, 
+1996, p. 35).
+3 Citação Direta Longa (mais de 3 linhas)
+Transcreve literalmente o trecho em um bloco separado, com 
+recuo de 4cm da margem esquerda, fonte menor e sem aspas, 
+com autor, ano e página.
+Para Freire (1996, p. 35):
+A leitura do mundo precede a leitura da palavra, daí que a 
+posterior leitura desta não possa prescindir da continuidade da 
+leitura daquele. Linguagem e realidade se prendem 
+dinamicamente.
+4 Referências Bibliográficas
+Listadas em ordem alfabética no final do trabalho, conforme o tipo 
+de documento.
+Livro: SOBRENOME, Nome do Autor. Título: subtítulo. Edição. 
+Local de Publicação: Editora, Ano.
+Artigo Científico: SOBRENOME, Nome do Autor. Título do 
+artigo: subtítulo. Título da Revista, Local, v. [volume], n. 
+[número], p. [páginas], mês abreviado. ano.
+Documento Online: SOBRENOME, Nome do Autor. Título do 
+documento. Ano. Disponível em: <URL>. Acesso em: dia mês 
+abreviado. ano.
+Dica: Sempre consulte as diretrizes específicas da sua instituição ou editora. Utilize gerenciadores de referência como Mendeley ou Zotero 
+para automatizar a formatação das suas citações e referências ABNT.
+
+
+--- Página 20 ---
+
+Evitando o Plágio
+Paráfrase Efetiva vs. Cópia
+O plágio é a apropriação de ideias ou palavras alheias sem dar o devido crédito. Ele pode ser intencional ou acidental, mas ambos têm consequências 
+graves: reprovação, expulsão acadêmica e danos à reputação profissional.
+1
+❌ Plágio Literal
+Copiar trechos do texto original palavra por 
+palavra sem aspas nem citação.
+2
+❌ Plágio Mosaico
+Misturar frases do original com suas próprias 
+palavras sem citar a fonte.
+3
+✅ Paráfrase Correta
+Reformular completamente a ideia com suas 
+próprias palavras E citar a fonte original.
+Regra de Ouro: Se você leu em algum lugar, cite. Se você não tem certeza, cite. Quando em dúvida, sempre cite a fonte.
+Use ferramentas como Turnitin para verificar similaridade antes de submeter. Lembre-se: parafrasear não é apenas trocar algumas palavras — é 
+reescrever a ideia com sua própria estrutura linguística mantendo o sentido original.
+
+
+--- Página 21 ---
+
+Workshop: Busca Rápida em Base de Dados
+Prática de Construção de String de Busca
+Vamos praticar! Escolha um tema de interesse em TI e construa uma string de busca eficaz. Use este exercício para familiarizar-se com as bases de 
+dados.
+01
+Defina seu Tema
+Escolha um tema específico em TI (ex: 
+"segurança em IoT", "IA na educação")
+02
+Liste Palavras-Chave
+Identifique 3-5 termos principais e seus 
+sinônimos em inglês
+03
+Construa a String
+Combine termos usando AND, OR e aspas: 
+("Internet of Things" OR "IoT") AND "security"
+04
+Execute a Busca
+Teste sua string na IEEE Xplore ou ACM Digital Library
+05
+Refine os Resultados
+Ajuste a string baseado na quantidade e relevância dos resultados 
+encontrados
+Dica Prática: Se encontrar muitos resultados (>500), adicione mais termos com AND. Se encontrar poucos (<20), use mais sinônimos com 
+OR ou remova restrições.
+
+
+--- Página 22 ---
+
+Checklist da RL Eficaz
+Use esta lista para verificar se sua revisão de literatura atende aos padrões de qualidade acadêmica antes de finalizar seu trabalho.
+1
+Cobertura Adequada
+✓ Inclui trabalhos seminais e pesquisas recentes (últimos 5 anos)?
+✓ Abrange as principais perspectivas teóricas do tema?
+2
+Fontes Confiáveis
+✓ Prioriza artigos de periódicos revisados por pares?
+✓ Utiliza bases de dados acadêmicas reconhecidas?
+3
+Organização Lógica
+✓ Apresenta estrutura clara (temática, cronológica ou 
+metodológica)?
+✓ Conecta os artigos entre si, mostrando evolução do 
+conhecimento?
+4
+Análise Crítica
+✓ Vai além de resumir, analisando e comparando estudos?
+✓ Identifica contradições, convergências e lacunas?
+5
+Lacuna Explícita
+✓ Articula claramente o gap que sua pesquisa preencherá?
+✓ Justifica a relevância e originalidade do seu trabalho?
+6
+Citações Corretas
+✓ Todas as fontes estão adequadamente citadas?
+✓ As referências seguem o padrão exigido (ABNT/APA)?
+
+
+--- Página 23 ---
+
+Tarefa Final
+Fichamento dos 5 Artigos-Chave, e dos 15 Artigos que farão parte da sua RL
+Sua tarefa é selecionar e fichar 5 artigos fundamentais e 15 artigos que 
+comporão a RL, e que formarão a base teórica da sua pesquisa. Estes 
+devem ser os artigos mais relevantes e alinhados ao seu problema de 
+pesquisa.
+Critérios de Seleção
+Publicados em periódicos ou conferências de qualidade1.
+Alinhamento direto com seu problema2.
+Pelo menos 3 dos últimos 5 anos3.
+Abordam sua âncora teórica4.
+Identificam lacunas relevantes5.
+Estrutura do Fichamento
+Para cada artigo, documente:
+Referência completa (ABNT)
+Problema de pesquisa
+Objetivos do estudo
+Metodologia aplicada
+Principais resultados
+Lacunas identificadas
+Citações relevantes para seu trabalho
+Como este artigo sustenta sua pesquisa
+Entrega: Documento com os 5 fichamentos completos + string de busca utilizada + justificativa da relevância de cada artigo para sua 
+pesquisa. Prazo: próxima aula.
+
+
+--- Página 24 ---
+
+Próxima Aula: Metodologia
+Com a revisão de literatura concluída, você terá fundamentado seu problema e identificado a lacuna que sua pesquisa preencherá. Na próxima aula, 
+abordaremos a metodologia científica: como desenhar sua pesquisa, escolher métodos adequados e garantir rigor na coleta e análise de dados.
+Hoje
+Revisão de Literatura: o fundamento teórico
+Próxima Aula
+Metodologia: o caminho para responder sua 
+questão
+Futuro
+Coleta e análise: executando a pesquisa
+"A revisão de literatura não é apenas o que você leu — é o que você compreendeu, sintetizou e usou para posicionar sua contribuição única ao 
+conhecimento científico."
+Parabéns por concluir esta etapa fundamental! Agora você possui as ferramentas para construir uma revisão de literatura rigorosa e identificar sua 
+contribuição original para a ciência.
