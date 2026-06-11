@@ -398,9 +398,10 @@ A relevância acadêmica do trabalho está em contribuir para a literatura sobre
 ## Próximas Ações
 
 1. Revisar e lapidar a introdução separada em `textos/Introducao da Pesquisa.md`.
-2. Inserir citações formais no padrão exigido pela disciplina/instituição.
-3. Avançar para a revisão de literatura com base na estrutura da Fase 3.
-4. Definir plataforma AI app builder principal.
-5. Definir ferramenta SAST compatível com a stack gerada.
-6. Criar os prompts de pré-teste APP-01 e APP-02.
-7. Executar o pré-teste e preencher a tabela quantitativa.
+2. Revisar e normalizar as referências em `textos/Referencias.md`.
+3. Inserir citações formais no padrão exigido pela disciplina/instituição.
+4. Avançar para a revisão de literatura com base na estrutura da Fase 3.
+5. Definir plataforma AI app builder principal.
+6. Definir ferramenta SAST compatível com a stack gerada.
+7. Criar os prompts de pré-teste APP-01 e APP-02.
+8. Executar o pré-teste e preencher a tabela quantitativa.

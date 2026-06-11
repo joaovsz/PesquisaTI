@@ -55,16 +55,4 @@ A justificativa acadêmica da pesquisa está na contribuição para a literatura
 
 ## 3. Referências Preliminares Usadas Nesta Versão
 
-ADAM, Zachary. *AI-Assisted Development and the Reshaping of Junior Developer Roles: Risks, Opportunities, and Market Implications*. Aethex Web Solutions, 2026.
-
-COTRONEO, Domenico; IMPROTA, Cristina; LIGUORI, Pietro. *Human-Written vs. AI-Generated Code: A Large-Scale Study of Defects, Vulnerabilities, and Complexity*. University of Naples Federico II.
-
-GADDE, Akhilesh. *Democratizing Software Engineering through Generative AI and Vibe Coding: The Evolution of No-Code Development*. Journal of Computer Science and Technology Studies, 2025.
-
-GANDHI, Deep. *Survey On Systemic Security Risks in Vibe Coding and Autonomous Development Workflows*. TechRxiv, 2026.
-
-LI, Xinghang et al. *SafeGenBench: A Benchmark Framework for Security Vulnerability Detection in LLM-Generated Code*. arXiv, 2025.
-
-OWASP FOUNDATION. *OWASP Top 10*. 2021.
-
-MITRE. *Common Weakness Enumeration (CWE)*.
+As referências normalizadas estão centralizadas em `textos/Referencias.md`.
