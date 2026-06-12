@@ -50,15 +50,23 @@ Estudo de caso aplicado, de abordagem mista, combinando:
 
 ## Próximo Passo Imediato
 
-Fazer levantamento bibliográfico inicial no Google Scholar usando as strings de busca em:
+Consolidar a literatura inicial usando:
+
+`textos/monolito-modular/Plano de Consolidacao da Literatura.md`
+
+e
 
 `textos/monolito-modular/Strings de Busca Scholar.md`
 
 O recorte temporal obrigatório da revisão é de 2021 a 2026.
 
-Registrar os artigos encontrados em:
+Os artigos encontrados devem ser registrados em:
 
 `dados/literatura/triagem_monolito_modular.csv`
+
+A matriz temática da literatura está em:
+
+`textos/monolito-modular/Matriz de Literatura.md`
 
 ## Tarefas Pendentes
 
@@ -73,17 +81,19 @@ Registrar os artigos encontrados em:
 
 ### Revisão de Literatura
 
-- [ ] Buscar artigos no Google Scholar.
-- [ ] Aplicar filtro temporal 2021-2026.
-- [ ] Registrar no CSV de triagem.
-- [ ] Selecionar 5 artigos fundamentais.
+- [x] Buscar artigos iniciais no Google Scholar/arXiv.
+- [x] Aplicar filtro temporal 2021-2026.
+- [x] Registrar corpus inicial no CSV de triagem.
+- [x] Selecionar 5 artigos fundamentais.
 - [ ] Selecionar até 15 artigos complementares.
-- [ ] Identificar autores e conceitos centrais.
-- [ ] Mapear literatura sobre microsserviços.
-- [ ] Mapear literatura sobre monólito modular.
-- [ ] Mapear literatura sobre custos e complexidade operacional.
-- [ ] Mapear literatura sobre banco de dados compartilhado em microsserviços.
-- [ ] Mapear literatura sobre decisões arquiteturais.
+- [x] Identificar autores e conceitos centrais.
+- [x] Mapear literatura inicial sobre microsserviços.
+- [x] Mapear literatura inicial sobre monólito modular.
+- [x] Mapear literatura inicial sobre complexidade operacional.
+- [ ] Buscar mais fontes sobre custos e fatores econômicos.
+- [ ] Buscar mais fontes sobre banco de dados compartilhado em microsserviços.
+- [ ] Buscar literatura sobre decisões arquiteturais.
+- [ ] Escrever `textos/monolito-modular/Revisao de Literatura.md`.
 
 ### Introdução
 
