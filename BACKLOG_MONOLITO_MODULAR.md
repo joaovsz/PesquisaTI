@@ -12,8 +12,6 @@ tema-monolito-modular
 
 Recomeçar o projeto de pesquisa com o tema de reestruturação arquitetural entre microsserviços e monolito modular, preservando as aulas, scripts e infraestrutura já criados no repositório.
 
-O trabalho anterior sobre AI app builders permanece preservado na branch `main`.
-
 ## Tema Provisório
 
 Análise de fatores técnicos, operacionais e econômicos na reestruturação de microsserviços para monolito modular em um sistema corporativo.
