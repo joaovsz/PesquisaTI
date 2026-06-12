@@ -1,0 +1,435 @@
+--- Página 1 ---
+
+A Decision Model for Selecting Patterns and
+Strategies to Decompose Applications into
+Microservices
+Muhammad Waseem1, Peng Liang 1∗, Gast´ on M´ arquez2
+Mojtaba Shahin 3, Arif Ali Khan 4, and Aakash Ahmad 5
+1 School of Computer Science, Wuhan University, Wuhan, China
+{m.waseem,liangp}@whu.edu.cn
+2 Department of Electronics and Informatics, Federico Santa Mar´ ıa Technical
+University, Concepci´ on, Chile
+3 Faculty of Information Technology, Monash University, Melbourne, Australia
+4 Faculty of Information Technology, University of Jyvaskyla, Jyvaskyla, Finland
+5 College of Computer Science and Engineering, University of Ha’il, Ha’il, Saudi
+Arabia
+Abstract. Microservices Architecture (MSA) style is a promising de-
+sign approach to develop software applications consisting of multiple
+small and independently deployable services. Over the past few years,
+researchers and practitioners have proposed many MSA patterns and
+strategies covering various aspects of microservices design, such as ap-
+plication decomposition. However, selecting appropriate patterns and
+strategies can entail various challenges for practitioners. To this end, this
+study proposes a decision model for selecting patterns and strategies to
+decompose applications into microservices. We used peer-reviewed and
+grey literature to collect the patterns, strategies, and quality attributes
+for creating this decision model.
+Keywords: Microservices System, Microservices Architecture, Decision Model,
+Microservices Pattern, Quality Attribute
+1 Introduction
+Microservices Architecture (MSA) inspired by Service-Oriented Architecture
+(SOA) has gained immense popularity in the past few years [1]. With MSA, an
+application is designed as a set of business-driven microservices that can be devel-
+oped, deployed, tested, and scaled independently [15]. Organizations adopt MSA
+due to better availability, scalability, productivity, performance, fault-tolerance,
+and cloud support compared with SOA or monolithic applications. It is argued
+that MSA can also help build autonomous development teams [15].
+Microservices systems entail a signiﬁcant degree of complexity at the design
+phase and runtime conﬁgurations from an architecture perspective [12]. Hasel-
+bock et al. [7] identiﬁed several design areas for microservices systems, such as
+arXiv:2110.03889v1  [cs.SE]  8 Oct 2021
+
+
+--- Página 2 ---
+
+2 M. Waseem et al.
+application decomposition, microservices security, and communication. On the
+other hand, literature reviews (e.g., [17]), existing practices (e.g., [19]), and ex-
+ploratory studies (e.g., [18]) indicate several challenges related to the design areas
+mentioned in [7], for instance, clearly deﬁning the boundaries of microservices,
+addressing their security concerns, and managing the communication between a
+large number of microservices.
+Both academia and industry have presented reusable solutions for microser-
+vices systems in the form of patterns and strategies. These patterns and strate-
+gies are currently distributed across diﬀerent publications (e.g., scientiﬁc and
+grey literature). The practitioners need to navigate pattern to pattern (and strat-
+egy) until a suitable combination of patterns (and strategies) that can address
+the challenges is found. Moreover, the practitioners cannot ﬁnd a holistic view
+of the patterns and strategies for a trade-oﬀ analysis (e.g., patterns inﬂuence
+Quality Attributes (QAs)). According to the recent studies (e.g., [17][18][19]),
+most of the design, development, monitoring and testing challenges are raised
+when application is decomposed into microservices. To this end, we present a
+decision model that assists practitioners in selecting appropriate patterns and
+strategies for decomposing applications into microservices. Decision models are
+a structured way of exploring the problem and solution space to achieve the de-
+sign goal [10]. The proposed decision model has been developed based on a mini
+multivocal literature review through reviewing the scientiﬁc and grey literature.
+Paper Organization : Section 2 describes decision models and modeling
+nations; Section 3 presents the details of the application decomposition decision
+model; Section 4 discusses the threats to validity; Section 5 presents related
+work; Section 6 concludes this work with future research directions.
+2 Modeling Decision Model
+The decision models in software architecture are used to map elements of the
+problem space to elements of the solution space [10]. The problem space rep-
+resents functional and non-functional requirements, whereas the solution space
+represents design elements [10]. To create decision models for microservices sys-
+tems, we represent the problem space as a set of QAs and the solution space as a
+set of microservices patterns and strategies. We developed the decision model for
+application decomposition because most of the design, development, monitoring,
+testing, and deployment challenges in microservices systems are rooted in this
+area ([17][18][19]). We collected required patterns, strategies, QAs, and impact
+of patterns on QAs for creating the decision model based on a mini multivocal
+literature review.
+Fig. 1 presents the notations used in the decision model presented in this
+paper. We used Inclusive, Exclusive, and Parallel gateways of Business Process
+Model and Notation (BPMN) for indicating the decision ﬂow. An MSA design
+area is represented through grey box. A circle is used to denote the start of a
+decision process. An Inclusive gateway is used to trigger more than one outgoing
+paths within a decision process. AnExclusive gateway is used to trigger one of the
+
+
+--- Página 3 ---
+
+Decision Model for Microservices Decomposition 3
+Design Area Pattern or Strategy 1
+Pattern or Strategy 2
+Pattern or Strategy 3
+Pattern or Strategy 4
++ QA 1
+- QA 2
++ QA 3
+- QA 4
++ QA 5
+- QA 6
+Parallel
+gateway
+[condition]Inclusive
+gateway
+Exclusive
+gateway
++ QA 7
+- QA 8 Constraint
+complements
+Fig. 1: Notations used in the decision models
+outgoing paths. In contrast, A Parallel gateway represents the multiple parallel
+outgoing paths within a decision process. We usedrounded rectangle to represent
+the patterns and strategies belong to an MSA design area. A double-headed ar-
+row shows a “complements” relationship between two patterns or strategies. An
+octagon and dashed arrow is used to represent the constraints of each pattern or
+strategy. Finally, plus (+) and minus (-) signs indicate the positive and negative
+impact of each pattern or strategy on the QAs.
+3 Application Decomposition Decision Model
+Monolithic applications need to be decomposed into small, independent, and
+loosely coupled microservices to achieve the beneﬁts (e.g., improved scalability,
+independent deployment). There are several ways to break down an applica-
+tion into microservices. The patterns and strategies collected are used to create
+the application decomposition decision model (see Fig. 2). The decision process
+for application decomposition into microservices is based on the team size and
+impact of patterns and strategies on QAs. If the application needs to be de-
+composed into microservices for the team of 5-9 people to increase Availability,
+Scalability, Cohesion, Deployment, Performance, and Maintainability, we can
+use one among ﬁve illustrated patterns (see Fig. 2). In the following, we further
+explain the other conditions, impact on QAs, and constraints for each pattern.
+To increase Flexibility, Granularity, Reliability, Reusability, Security, Func-
+tional suitability , and Portability, Decomposed by subdomains pattern can
+be used. This pattern guides practitioners in deﬁning each microservice respon-
+sibility, boundaries, and relationships with other microservices. To successfully
+implement this pattern, practitioners need to understand the overall business
+(see Fig. 2). In contrast, if microservices need to be deﬁned with respect to busi-
+ness capabilities, Decomposed by business capabilities pattern can be used.
+
+
+--- Página 4 ---
+
+4 M. Waseem et al.
+Table 1: Application decomposition patterns and strategies
+Name Summary
+Decomposed by subdo-
+mains [14] [3]
+Deﬁne services corresponding to Domain-Driven Design
+(DDD) subdomains.
+Decomposed by business
+capabilities [14] [3]
+Deﬁne services corresponding to business capabilities.
+Service per team [14] [3] Break down the application into microservices that individ-
+ual teams can manage.
+Decomposed by transac-
+tions [3]
+An application typically needs to call multiple microservices
+to complete one business transaction. To avoid latency is-
+sues, services can be deﬁned based on business transactions.
+Scenario analysis [16] Identify the business capabilities by analyzing the nouns and
+verbs from given business scenarios.
+Graph-based approach
+[8]
+Identify microservices from the source code of existing mono-
+lithic applications by graph clustering and visualization tech-
+niques.
+Data Flow-Driven
+(DFD) approach [11]
+Follow a top-down approach in which data ﬂow diagrams
+contain the business requirements that are later partitioned
+through a formal algebra algorithm for identifying microser-
+vices.
+Normally, business capabilities are organized into a multi-level hierarchy and
+generate business value. This pattern improves the Granularity, Performance,
+and Security of microservices if the business capabilities are identiﬁed by under-
+standing the client organization’s structure, purposes, and business processes.
+However, this pattern reduces Flexibility as the application design is tightly
+coupled with the business model. Another option that we can use for decompos-
+ing applications is Service per team pattern. This pattern enables practition-
+ers to break applications into microservices that individual teams can manage.
+It also complements Decomposed by subdomains and Decomposed by
+business capabilities patterns. A constraint of Service per team pattern
+is that only one small team (e.g., 5-9 people) owns one microservice, meaning
+that each team independently develops, tests, deploys, and scales individual mi-
+croservice. The teams also interact with other teams to negotiate APIs. Service
+per team pattern increases Availability, Scalability, Cohesion, Deployment, and
+Performance, and Maintainability. If the project is large and needs to hire more
+people, Service per team pattern negatively impacts the development cost of
+microservices.
+Another exclusive pattern option in decomposition patterns is Decompose
+by transactions, in which applications are decomposed based on business trans-
+actions. Each business transaction carries one task, and each microservice has the
+functionalities for several business transactions (e.g., sales, marketing). This pat-
+tern allows grouping multiple microservices to avoid latency issues.Decompose
+by transactions pattern can help to improve Response time, Data consistency,
+and Availability of microservices. Meanwhile, decomposing applications based
+
+
+--- Página 5 ---
+
+Decision Model for Microservices Decomposition 5
+Design Area: Application Decomposition
+Decomposed by
+subdomains 
+Decomposed by
+business capabilities 
+Scenario-based
+analysis
++Availability
++Scalability
++Cohesion
++Deployment
++Performance
++Maintainability 
+team of 5-9 people
+Graph-based
+approach
+Service per team 
+Decomposed by
+transactions
+define services corresponding to
+domain-driven design subdomains
++Coupling
++Flexibility
++Granularity
++Reliability
++Reusability
++Security
++Functional suitability
++Portability
+define services corresponding
+to business capabilities
+-cost
++Granularity
++Performance
++Security
++Coupling
+-Flexibility 
+autonomous and loosely coupled
+teams
+ 
+multiple microservices to complete 
+one business transaction
++Response time
++Data consistency 
+-Cost
+-Coupling
+Understanding of
+the overall business
++Availability
++Scalability
++Flexibility
+-Performance
+-Reusability
+Identifying use cases, business logic specifications, DFD diagrams,
+dependencies, 
+business capabilities can be defined by analyzing
+nouns in scenarios
++Scalability
++Understandability 
+-Performance
+-Coupling 
+Source code of monolithic application 
++Reusability
++Understandability 
+One service
+per team
+Dataflow-driven
+approach
+SArF Map
+and City
+metaphor
+Complex DFD
+diagrams
+Team size is not defined 
+Time consuming
+developing scenarios and
+describing MSA
+Fig. 2: Decision model for application decomposition
+on transactions also increases Execution cost and Coupling of microservices due
+to multiple functionalities being implemented in one microservice. Another op-
+tion to decompose an application is Scenario-based analysis which consists
+of several steps, such as developing scenarios, describing MSA, and evaluat-
+ing scenarios. During the evaluation process of scenarios, practitioners identify
+the microservices and interactions between them. This pattern is appropriate if
+practitioners have enough time to develop and describe the scenarios and MSA,
+
+
+--- Página 6 ---
+
+6 M. Waseem et al.
+respectively. This strategy can also be used to identify the business capabili-
+ties of systems by analyzing the nouns and verbs from given business scenarios.
+The identiﬁed nouns represent the microservices, and the verbs describe the re-
+lationship among them. While this strategy increases Scalability, Performance
+and Coupling could be compromised because of the imprecise boundaries of mi-
+croservices.
+Suppose that the team size is not deﬁned for designing and developing mi-
+croservices, and we need to identify the microservices from the code of legacy
+applications. In that case, we can choose Graph-based approach . This ap-
+proach uses the SArF clustering algorithm to decompose the system for compre-
+hension [9] and the city metaphor techniques for visualizing the system structure
+[8]. Graph-based approach helps to identify microservices from the source
+code of existing monolithic applications. The use of this approach increases the
+Reusability of the existing code. Graph-based approach also visualizes the
+extracted microservices and their relationships along with the structure of the
+whole system. Hence, it also increases the Understandability about the MSA
+design. Finally, if the team size is not deﬁned and applications need to be de-
+composed by using DFDs, in that case, Data ﬂow-driven approach can be
+used, which consists of several steps, such as eliciting and analyzing the business
+requirements for identifying use cases and business logic speciﬁcations, creating
+ﬁne-grained DFDs, identifying the dependencies between processes and data-
+stores, and identifying microservices by clustering processes and related data
+stores. Data ﬂow-driven approach increases Availability, Scalability, and Flex-
+ibility. In contrast, it decreases Performance and Reusability mainly because of
+complex DFDs.
+4 Threats to Validity
+The threats to construct validity are related to taking correct operational mea-
+sures for collecting the data in this study. One potential threat is the inadequate
+use of the primary constructs of the decision model (i.e., MSA patterns and
+strategies, QAs, impact of the patterns on QAs). To mitigate this threat, we
+adopted the following operational measures: (i) we conducted a pilot search to
+ensure the correctness and appropriateness of the search terms, (ii) we used eight
+databases (i.e., ACM Digital Library, IEEE Explore, Springer Link, Science Di-
+rect, Wiley Online, Engineering Village, Web of Science, and Google Scholar)
+in software engineering research for retrieving the scientiﬁc studies, and (iii)
+we used Google for searching the grey literature. Additionally, we followed the
+guidelines [2] to review and extract data from the scientiﬁc and grey literature.
+The threats to internal validity represent circumstances that could inﬂuence
+the results obtained from the research. We tried to mitigate this threat through
+collaborative work between the authors of this work. Regarding the collabora-
+tive work, one author proposed the decision model and the rest of the authors
+contributed to improving the models based on their knowledge and expertise.
+
+
+--- Página 7 ---
+
+Decision Model for Microservices Decomposition 7
+5 Related Work
+Decision Models for Architecting Microservices Systems : The study in [6] exam-
+ines existing literature and provides guidance models for microservices discovery
+and fault tolerance. The study in [5] reports decision guidance models about
+generating, processing, and managing monitoring data, and disseminating mon-
+itoring data to stakeholders in the process automation domain. On the other
+hand, the study in [4] analyzes the strategies and provides guidelines to support
+architects in selecting suitable frontend architecture(s) for microservices systems.
+Practitioners’ Perspectives and Recommendations for Architecting Microser-
+vices Systems : The research in [13] derives a formal architecture decision model
+containing 325 elements and relations that can help to reduce the (i) eﬀorts
+needed to understand the architectural decisions and (ii) uncertainty in the de-
+sign process. An empirical study in [7] interviewed 10 microservices experts to
+ﬁnd out the answers to (i) which design areas are relevant for microservices, (ii)
+how important they are, and (iii) why they are important.
+Decision Models for Architectural Patterns Selection : The study [7] proposes
+a decision model that assists developers and architects in selecting appropriate
+patterns for blockchain-based applications. In a similar study [10], the authors
+present decision models for cyber-foraging systems that map functional and non-
+functional requirements to architectural tactics for designing and developing
+cyber-foraging systems.
+Conclusive Summary : Our review of the related work suggests that there is a
+lack of research on decision models that can leverage patterns and strategies as
+reusable knowledge to address speciﬁc design area of microservices systems (i.e.,
+application decomposition). To the best of our knowledge, our proposed decision
+model that supports decomposing applications into microservices is not covered
+in any existing studies. This decision model also provides an initial foundation to
+the research and practice in pattern-based architecting of microservices systems.
+6 Conclusions
+The paper proposes a decision model for selecting patterns and strategies to
+decompose applications into microservices. The proposed model is constructed
+by reviewing scientiﬁc and grey literature. The decision model provides MSA
+patterns, strategies, and their impact on QAs for selecting patterns and strategies
+in decomposing applications into microservices. In the next step, we aim to
+(1) propose decision models for other design areas, e.g., microservices security,
+communication, and service discovery, (2) validate the proposed decision models
+in an industrial setting, and (3) develop a recommendation system for selecting
+patterns and strategies for microservices systems.
+Acknowledgments
+This work has been supported by the National Key R&D Program of China
+under Grant No. 2018YFB1402800 and the NSFC under Grant No. 62172311.
+
+
+--- Página 8 ---
+
+8 M. Waseem et al.
+References
+1. Dragoni, N., Lanese, I., Larsen, S.T., Mazzara, M., Mustaﬁn, R., Saﬁna, L.: Mi-
+croservices: How to make your application scale. In: Proc. of the 11th PSI. pp.
+95–104. Springer LNCS (2017)
+2. Garousi, V., Felderer, M., M¨ antyl¨ a, M.V.: Guidelines for including grey literature
+and conducting multivocal literature reviews in software engineering. Information
+and Software Technology 106, 101–121 (2019)
+3. Hari, O.P.R., Tabby, W., Dmitry, G.: Decomposing monoliths into microservices-
+AWS prescriptive (2021), http://alturl.com/5spq4
+4. Harms, H., Rogowski, C., Lo Iacono, L.: Guidelines for adopting frontend ar-
+chitectures and patterns in microservices-based systems. In: Proc. of the 11th
+ESEC/FSE. pp. 902–907. ACM (2017)
+5. Haselb¨ ock, S., Weinreich, R.: Decision guidance models for microservice monitor-
+ing. In: Proc. of the 14th ICSAW. pp. 54–61. IEEE (2017)
+6. Haselb¨ ock, S., Weinreich, R., Buchgeher, G.: Decision guidance models for mi-
+croservices: service discovery and fault tolerance. In: Proc. of the 5th ECBS. pp.
+1–10. ACM (2017)
+7. Haselb¨ ock, S., Weinreich, R., Buchgeher, G.: An expert interview study on areas
+of microservice design. In: Proc. of the 11th SOCA. pp. 137–144. IEEE (2018)
+8. Kamimura, M., Yano, K., Hatano, T., Matsuo, A.: Extracting candidates of mi-
+croservices from monolithic application code. In: Proc. of the 25th APSEC. pp.
+571–580. IEEE (2018)
+9. Kobayashi, K., Kamimura, M., Yano, K., Kato, K., Matsuo, A.: Sarf map: Visual-
+izing software architecture from feature and layer viewpoints. In: Proc. of the 21st
+ICPC. pp. 43–52. IEEE (2013)
+10. Lewis, G.A., Lago, P., Avgeriou, P.: A decision model for cyber-foraging systems.
+In: Proc. of the 13th WICSA. pp. 51–60. IEEE (2016)
+11. Li, S., Zhang, H., Jia, Z., Li, Z., Zhang, C., Li, J., Gao, Q., Ge, J., Shan, Z.:
+A dataﬂow-driven approach to identifying microservices from monolithic applica-
+tions. Journal of Systems and Software 157, 110380 (2019)
+12. Newman, S.: Building Microservices: Designing Fine-Grained Systems. O’Reilly
+Media, Inc., second edn. (2020)
+13. Ntentos, E., Zdun, U., Plakidas, K., Schall, D., Li, F., Meixner, S.: Supporting
+architectural decision making on data management in microservice architectures.
+In: Proc. of the 13th ECSA. pp. 20–36. Springer LNCS (2019)
+14. Richardson, C.: Microservices Patterns: With Examples in Java. Manning (2018)
+15. Taibi, D., Auer, F., Lenarduzzi, V., Felderer, M.: From monolithic systems to
+microservices: An assessment framework. Information and Software Technology
+137, 106600 (2021)
+16. Tusjunt, M., Vatanawood, W.: Refactoring orchestrated web services into microser-
+vices using decomposition pattern. In: Proc. of the 4th ICCC. pp. 609–613. IEEE
+(2018)
+17. Waseem, M., Liang, P., Shahin, M.: A systematic mapping study on microservices
+architecture in DevOps. Journal of Systems and Software 170, 110798 (2020)
+18. Waseem, M., Liang, P., Shahin, M., Ahmad, A., Nassab, A.R.: On the nature of
+issues in ﬁve open source microservices systems: An empirical study. In: Proc. of
+the 25th EASE. pp. 201–210. ACM (2021)
+19. Waseem, M., Liang, P., Shahin, M., Di Salle, A., Gast´ on, M.: Design, monitoring,
+and testing of microservices systems: The practitioners’ perspective. Journal of
+Systems and Software 182, 111061 (2021)

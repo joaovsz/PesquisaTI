@@ -87,14 +87,16 @@ A matriz temática da literatura está em:
 - [x] Aplicar filtro temporal 2021-2026.
 - [x] Registrar corpus inicial no CSV de triagem.
 - [x] Selecionar 5 artigos fundamentais.
-- [ ] Selecionar até 15 artigos complementares.
+- [x] Selecionar até 15 artigos complementares.
 - [x] Identificar autores e conceitos centrais.
 - [x] Mapear literatura inicial sobre microsserviços.
 - [x] Mapear literatura inicial sobre monólito modular.
 - [x] Mapear literatura inicial sobre complexidade operacional.
-- [ ] Buscar mais fontes sobre custos e fatores econômicos.
-- [ ] Buscar mais fontes sobre banco de dados compartilhado em microsserviços.
-- [ ] Buscar literatura sobre decisões arquiteturais.
+- [x] Buscar mais fontes sobre custos e fatores econômicos.
+- [x] Buscar mais fontes sobre banco de dados compartilhado em microsserviços.
+- [x] Buscar literatura sobre decisões arquiteturais.
+- [x] Registrar busca complementar em `textos/monolito-modular/Relatorio de Busca Complementar.md`.
+- [ ] Normalizar referências principais em ABNT.
 - [ ] Escrever `textos/monolito-modular/Revisao de Literatura.md`.
 
 ### Introdução
@@ -162,5 +164,5 @@ A matriz temática da literatura está em:
 ```text
 Use $academic-research-suite: ars-lit-review
 
-Estamos na branch tema-monolito-modular. Leia BACKLOG_MONOLITO_MODULAR.md e textos/monolito-modular/Strings de Busca Scholar.md. Ajude a montar a revisão inicial de literatura para o tema: fatores técnicos, operacionais e econômicos na migração de microsserviços para monolito modular em sistema corporativo com banco compartilhado.
+Estamos na branch tema-monolito-modular. Leia BACKLOG_MONOLITO_MODULAR.md, textos/monolito-modular/Matriz de Literatura.md e textos/monolito-modular/Relatorio de Busca Complementar.md. Ajude a escrever a revisão inicial de literatura para o tema: fatores técnicos, operacionais e econômicos na migração de microsserviços para monolito modular em sistema corporativo com banco compartilhado.
 ```

@@ -33,13 +33,17 @@ Justificativa: o tema envolve práticas recentes de arquitetura, microsserviços
 | LIT-007 | Waseem et al. | 2021 | Natureza de issues em sistemas open source de microsserviços |
 | LIT-008 | Soldani e Brogi | 2021 | Observabilidade, anomalias e análise de causa raiz em aplicações baseadas em serviços |
 | LIT-009 | Sorgalla et al. | 2021 | DevOps, documentação arquitetural e complexidade em organizações pequenas/médias |
+| LIT-011 | André et al. | 2025 | Uso de bancos de dados em microsserviços, autonomia de dados e combinações de tecnologias |
+| LIT-012 | Waseem et al. | 2021 | Modelo de decisão para decomposição em microsserviços |
+| LIT-013 | Vale et al. | 2022 | Trade-offs de padrões de microsserviços e atributos de qualidade |
+| LIT-014 | Zambianco et al. | 2024 | Custo de infraestrutura cloud e reorquestração de microsserviços |
 
 ## Lacunas Iniciais do Corpus
 
 O corpus atual já sustenta a discussão técnica e operacional, mas ainda está fraco em:
 
-- dimensão econômica direta, como custo operacional, custo de infraestrutura e custo de manutenção;
-- banco de dados compartilhado em microsserviços;
+- dimensão econômica direta além de infraestrutura, como TCO, custo de equipe e custo de manutenção;
+- banco de dados compartilhado em microsserviços como prática real, pois a literatura recente encontrada enfatiza mais autonomia de dados e banco por serviço;
 - migração de microsserviços para monolito modular, pois a literatura tende a tratar o caminho inverso;
 - estudos corporativos com dados de Azure DevOps ou ferramentas equivalentes;
 - decisões arquiteturais em sistemas com equipes grandes e múltiplos perfis.
@@ -78,6 +82,7 @@ Cada fonte deve ser mapeada contra os temas:
 - T8: custos e fatores econômicos;
 - T9: banco de dados compartilhado/autonomia de dados;
 - T10: lacuna sobre migração reversa.
+- T11: decisões arquiteturais e trade-offs.
 
 Entregável:
 
@@ -133,12 +138,13 @@ Entregável futuro:
 |---|---|---|
 | Recorte 2021-2026 | Atendido | Manter filtro em novas buscas |
 | Fontes open access | Atendido no corpus atual | Priorizar PDFs acessíveis |
-| Mínimo de 5 fontes | Atendido | Corpus atual tem 7 fontes |
+| Mínimo de 5 fontes | Atendido | Corpus atual tem 11 fontes principais |
 | Dimensão técnica | Forte | Consolidar conceitos |
 | Dimensão operacional | Forte | Consolidar evidências de issues/observabilidade/DevOps |
-| Dimensão econômica | Fraca | Buscar mais 2-3 fontes sobre custo/TCO/manutenção |
-| Banco compartilhado | Fraco | Buscar fontes específicas |
+| Dimensão econômica | Moderada | Zambianco 2024 cobre infraestrutura; ainda buscar TCO/manutenção |
+| Banco compartilhado | Moderado | André 2025 sustenta autonomia de dados; banco compartilhado deve ser tratado como tensão/lacuna |
 | Migração reversa | Fraco | Tratar como lacuna se não houver literatura suficiente |
+| Decisões arquiteturais | Forte | Waseem 2021 e Vale 2022 sustentam trade-offs e atributos de qualidade |
 
 ## Próximas Buscas Prioritárias
 
@@ -179,16 +185,16 @@ A revisão de literatura pode começar quando:
 - [x] houver pelo menos 5 fontes dentro do recorte temporal;
 - [x] os temas principais estiverem definidos;
 - [x] houver matriz temática inicial;
-- [ ] houver pelo menos 1 ou 2 fontes adicionais para dimensão econômica ou banco compartilhado, se possível;
-- [ ] houver decisão sobre tratar migração reversa como lacuna explícita;
+- [x] houver pelo menos 1 ou 2 fontes adicionais para dimensão econômica ou banco compartilhado, se possível;
+- [x] houver decisão sobre tratar migração reversa como lacuna explícita;
 - [ ] as fontes principais estiverem normalizadas em ABNT.
 
 ## Decisão Recomendada
 
-Avançar com a consolidação da revisão usando o corpus atual e fazer busca complementar focada apenas nas lacunas:
+Avançar para a escrita da revisão de literatura usando o corpus atual. A busca complementar já reduziu as lacunas de banco de dados, decisão arquitetural e custo de infraestrutura, mas ainda permanece aberta a lacuna sobre:
 
-1. custo operacional/econômico;
-2. banco de dados compartilhado;
+1. custo total de propriedade, custo de equipe e custo de manutenção;
+2. banco de dados compartilhado como prática real em microsserviços;
 3. migração de microsserviços para monólito modular.
 
-Se essas buscas retornarem poucos resultados, registrar isso como evidência da lacuna da pesquisa.
+Essas lacunas devem ser registradas explicitamente na revisão, pois justificam o estudo de caso aplicado com dados internos agregados e survey.

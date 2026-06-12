@@ -1,0 +1,1121 @@
+--- Página 1 ---
+
+Cost Minimization in Multi-cloud Systems with
+Runtime Microservice Re-orchestration
+Marco Zambianco ∗, Silvio Cretti ∗, Domenico Siracusa ∗
+∗Fondazione Bruno Kessler, Trento, Italy
+Email: mzambianco, scretti, dsiracusa@fbk.eu
+©2024 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission. This article has been accepted for publication in 2024
+27th Conference on Innovation in Clouds, Internet and Networks (ICIN). Citation information: DOI 10.1109/ICIN60470.2024.10494463
+Abstract—Multi-cloud systems facilitate a cost-efficient and
+geographically-distributed deployment of microservice-based ap-
+plications by temporary leasing virtual nodes with diverse pricing
+models. To preserve the cost-efficiency of multi-cloud deploy-
+ments, it is essential to redeploy microservices onto the available
+nodes according to a dynamic resource configuration, which is
+often performed to better accommodate workload variations.
+However, this approach leads to frequent service disruption since
+applications are continuously shutdown and redeployed in order
+to apply the new resource assignment. To overcome this issue, we
+propose a re-orchestration scheme that migrates microservice at
+runtime based on a rolling update scheduling logic. Specifically,
+we propose an integer linear optimization problem that minimizes
+the cost associated to multi-cloud virtual nodes and that ensures
+that delay-sensitive microservices are co-located on the same
+regional cluster. The resulting rescheduling order guarantees
+no service disruption by repacking microservices between the
+available nodes without the need to turn off the outdated
+microservice instance before redeploying the updated version. In
+addition, we propose a two-step heuristic scheme that effectively
+approximates the optimal solution at the expense of close-to-zero
+service disruption and QoS violation probability. Results show
+that proposed schemes achieve better performance in terms of
+cost mitigation, low service disruption and low QoS violation
+probability compared to baseline schemes replicating Kubernetes
+scheduler functionalities.
+Index Terms —Microservice re-orchestration, cost minimiza-
+tion, resource allocation, multi-cloud systems, optimization
+I. I NTRODUCTION
+Multi-cloud systems enables the flexibility to lease virtual
+nodes from various cloud owners. By combining resources
+from multiple providers that offer different pricing models,
+organizations can implement cost-effective optimization strate-
+gies for the deployment of their microservice-based applica-
+tions. [1].
+In a multi-cloud environment, from a service provider stand-
+point, the resource utilization efficiency of the deployment
+plays a central role to minimize the amount of rented multi-
+cloud virtual nodes required to run the various microservices
+composing each application [2]. To ease the management
+and scalability of the deployment, container orchestration
+frameworks such as Kubernetes are increasingly used to
+automatize the allocation of microservices on the available
+nodes based on their resource requirements [3]. However,
+the geographical distribution of the underlying multi-cloud
+physical infrastructure increases the complexity of the cost
+minimization objective using these tools. As a matter of
+fact, resource fragmentation and high network latency across
+nodes in different regions introduce additional challenges into
+the microservice scheduling process, as they can affect the
+dependability of the Quality of Service (QoS) performance of
+the applications [4].
+To overcome this challenge, the research activity has fo-
+cused on the design of custom orchestration schemes to
+augment state-of-the-art orchestrators functionalities and com-
+pute cost-efficient deployment configurations of the various
+applications while, at the same time, fulfilling the related QoS
+requirements [5]. In detail, these solutions provide a fixed
+deployment configuration in which microservices are assigned
+to specific virtual nodes for the whole duration of their
+life-cycle according to some cost model and QoS criterion.
+However, microservices often necessitate a reallocation of
+the assigned resources for various reasons. These reasons
+may include adjusting task completion times in response to
+workload fluctuations, managing seasonal spikes in user re-
+quests, facilitating the introduction of new features, mitigating
+resource contention on overloaded clusters [6].
+As a consequence, a periodical deployment re-orchestration
+(in other words, the rescheduling of already-deployed mi-
+croservices) can further improve cost savings by tailoring
+the deployment configuration to the updated resource request
+[7]. Such re-optimization must be carried out at runtime in
+order to prevent any service disruption caused by recreating
+the whole application deployment (in other words, by turning
+off current microservice instances before redeploying the new
+instances according to the updated resource configuration).
+In this context, existing cost-aware orchestration schemes are
+unpractical as they assume that microservices are scheduled
+for the first time, thereby implicitly requiring the recreation of
+the whole deployment at each new re-orchestration phase to
+take advantage of possible cost reductions.
+Alternatively, a deployment re-orchestration performed as
+a rolling update, that progressively deploys microservices
+according to the new resource request and subsequently termi-
+nates the old instances, ensures a disruption-free re-scheduling
+procedure [8]. To fully benefit from this deployment update
+technique, it is essential to account for the simultaneous
+coexistence of the new and old microservice instances, tem-
+porarily increasing the resource occupation of the deployment,
+as well as the variable resource load on each virtual node
+that continuously increases/decreases during the rolling update
+procedure. These dynamics largely affects the optimality of the
+resulting deployment in terms of cost minimization and QoS
+fulfillment if they are not handled by a suitable re-orchestration
+algorithm specifically designed according to a rolling update
+logic.
+Following these observations, we propose a disruption-free
+re-orchestration algorithm that, given an initial deployment
+configuration, reschedules microservices in a rolling-update
+fashion to minimize the deployment cost while preserving the
+QoS performance. In detail, we summarize our contributions
+as follows:
+arXiv:2401.01408v4  [cs.NI]  8 May 2024
+
+
+--- Página 2 ---
+
+• We design an integer linear programming problem, based
+on a customized version of the Bin Packing Problem,
+that minimizes the deployment cost by repacking mi-
+croservices on a suitable number of multi-cloud virtual
+nodes while preserving QoS performance. In particular,
+we analytically express a constraint on the microservice
+rescheduling order such that each microservice can be
+migrated at run-time without the need to first turn off its
+outdated instance.
+• To overcome the computational complexity of the pro-
+posed formulation, we design a two-phase heuristic algo-
+rithm that provides comparable performance in terms of
+deployment cost as the optimal solution while ensuring
+a low QoS violation probability and limited service
+disruption.
+• We assess the performance of proposed optimal and
+heuristic re-orchestration schemes against baselines,
+replicating the Kubernetes scheduling behavior, in terms
+of cost minimization, disruption cost and QoS violation
+probability performance. The results show that our solu-
+tions consistently outperform the considered benchmarks
+across all metrics.
+The remainder of the paper is organized as follows. In
+Section II, we analyze the state of the art. In Section III,
+we describe the considered system model. In Section IV , we
+present the proposed re-orchestration scheme. In Section V , we
+discuss the obtained results. Finally, we draw the conclusion
+in Section VI.
+II. R ELATED WORK
+An overview of the main challenges and proposed solu-
+tions in the context of multi-cloud resource orchestration can
+be found in [9]. The authors of [10] design an orchestra-
+tion framework that enables a cost-efficient scaling of data-
+intensive applications across multiple geo-distributed clusters.
+Similarly, [11] proposes an elastic scheduling scheme that
+combines microservice scaling and allocation to optimally
+minimize the number of required virtual nodes according
+to their cost. Although these works offer resource-efficient
+orchestration schemes, they are designed to compute the initial
+deployment configuration, thus their optimality is uncovered
+when applied to an already-running deployment. Conversely,
+we design a re-orchestration scheme that re-optimizes the cost
+of already deployed microservices by migrating them across
+the available nodes. The authors of [12] propose a microser-
+vice scheduling framework, based on a genetic algorithm, to
+relocate microservice on multi-cloud clusters in order to min-
+imize the deployment cost and service latency. However, the
+relocation solution is performed by recreating the deployment,
+thus introducing service disruption. Differently, we design a
+disruption-free rescheduling algorithm implementing a rolling
+update scheduling logic.
+The authors of [13] and [14] propose heuristic-based mi-
+croservice rescheduling schemes to automatically co-locate
+microservices having high affinity values in terms of number
+of exchanged data packets in order to further improve the
+cost mitigation. However, their approach neglects the cost
+associated to the virtual nodes. Moreover, the enforcement of
+microservice locality constraints cannot reliably be satisfied
+by affinity rules, which act as soft constraints. Differently, we
+first design an optimization problem that provides the opti-
+mal microservice rescheduling sequence that minimizes the
+number of used virtual nodes while guaranteeing the locality
+constraints fulfillment, then we approximate its solution with
+a suitable low-complexity heuristic algorithm.
+III. S YSTEM MODEL
+virtual nodes
+cloud provider
+microservice
+node cluster
+application
+Fig. 1: Multi-cloud system model. Microservices of each
+application are deployed on various virtual nodes belonging
+to different geographically-distributed cloud providers.
+We consider a service provider that deploys a variety
+of microservice-based applications encompassing e-commerce
+platforms, content streaming services, machine learning tasks.
+We indicate the set of deployed applications as A and the set
+of microservices composing each application as Ma, a∈ A.
+To increase the scaling capability according to the incoming
+workloads, the various microservices are deployed on virtual
+nodes belonging to R geographically distributed clusters.
+In particular, one cluster is owned by the service provider,
+whereas the remaining ones are administrated by different
+cloud providers (e.g., AWS, Microsoft Azure, Google Cloud,
+etc.). We indicate the set of virtual nodes in the private cluster
+as N0, whereas we indicate the set of virtual nodes in each
+multi-cloud cluster as N1, ..., NR−1. Moreover, we compre-
+hensively represent the set of virtual nodes as N = SR−1
+i=0 Ni.
+We depict an overview of the considered multi-cloud model
+in Fig. 1.
+Due to the geo-distribution of the cloud infrastructure,
+the network communication between virtual nodes belonging
+to different clusters experiences some non-negligible latency
+denoted as Dn,n′ > 0, n ∈ Ni , n′ ∈ Nj̸=i. Conversely, we
+assume that intra-cluster network latency can be approximated
+as zero, thus Dn,n′ = 0 , n, n′ ∈ Ni. Each microservice
+is scheduled to demand a minimum of r(cpu)
+a,m CPU and
+r(ram)
+a,m RAM resources from the assigned virtual node that
+provides a maximum of C (cpu)
+n CPU and C (ram)
+n RAM. Note
+that we generally refer to the amount of resources as ra,m
+and Cn for the sake of notation clarity. We indicate the
+assignment of microservices on the various virtual nodes as
+sa,m,n = 1 if m ∈ Ma, a∈ A is scheduled on node n ∈ N,
+sa,m,n = 0 otherwise. Moreover, to prevent the degradation
+of QoS performance resulting from synchronization issues
+between microservices that communicates across virtual nodes
+in different clusters, microservices may be deployed according
+to some locality constraints which enforce their co-location
+on virtual nodes within the same cluster. In detail, the ser-
+vice provider imposes a maximum tolerable network latency,
+denoted as da,m,m′, on each existing communication flow
+between microservices m, m′ ∈ Ma, ∀a ∈ A. As a result,
+we express the location feasibility for each pair of commu-
+nicating microservices belonging to the same application by
+defining the indicator variable ℓ(n,n′)
+a,m,m′ = 1 if da,m,m′ ≥
+
+
+--- Página 3 ---
+
+Dn,n′ ∀m, m′ ∈ Ma, ∀n, n′ ∈ N, ℓ(n,n′)
+a,m,m′ = 0 otherwise.
+In other words, ℓ(n,n′)
+a,m,m′ indicates whether the allocation of
+microservices m and m′ on virtual nodes n and n′ complies
+with the latency requirements. Based on this notation, we
+analytically represent a feasible deployment configuration as
+SA = {sa,m,n :
+X
+a′∈A
+X
+m′∈Ma
+sa′,m′,n′ra′,m′ ≤ Cn ∧
+sa,m′,n′ = 1 if ℓ(n,n′)
+a,m,m′ = 1, ∀m′ ∈ Ma, n′ ∈ N } (1)
+Essentially, from the above definition, a feasible microservice
+deployment must not exceed the virtual nodes maximum
+resource capacity and, at the same time, must satisfy the
+locality constraints.
+We assume that the service provider computes the initial
+deployment of its applications using some custom orchestrator
+scheme that leverages Kubernetes scheduling functionalities to
+create a feasible deployment SA. The latter has associated an
+economic cost that depends on the amount of virtual nodes
+rented from the different cloud providers. In detail, we indicate
+the price per unit of resource associated to each virtual node
+as pn, n∈ N, where pn > 0 if n ∈ Ni, i∈ {1, ..., R− 1},
+pn = 0 otherwise (we assume that virtual nodes in the private
+cluster are cost-free since most expenses are related to the
+utilities costs associated to run the physical infrastructure).
+The service provider may vertically resize (in other words,
+scale up or down) the amount of resources allocated to the
+deployed microservices in order to achieve a resource-efficient
+accommodation of various workloads regimes. For example, it
+may temporally scale up the resources to handle user request
+spikes and later restoring the original resource configuration
+once the request burst ends. We acknowledge that horizontal
+scaling is the most common choice to handle resource scaling,
+however, besides providing a less granular resource control
+compared to vertical scaling and thus less preferable when
+the deployment cost minimization is the main optimization
+goal [15], it also implies a proper management of the various
+replicas to enhance the fault tolerance of the deployment. For
+this reason, we leave the analysis of a re-orchestration scheme
+that includes horizontal scaling as a future work.
+We indicate as ˆra,m the new amount of resources requested
+by microservice m ∈ Ma. To reduce the deployment cost
+while ensuring no service disruption, the service provider
+employs a re-orchestration scheme to reschedule at runtime
+a subset ˆA of deployed applications in order to minimize
+the number of required multi-cloud virtual nodes based on
+their price. More precisely, ˆA includes applications whose
+microservices resource configuration has been updated as well
+as a number of non-reconfigured applications (i.e., applications
+whose microservices resource configuration has not been up-
+dated, hence ˆra,m = ra,m). The latter are applications that
+may be rescheduled in order to possibly improve the overall
+virtual nodes resource utilization by repacking microservices
+in a smaller amount of nodes, thus leading to further costs
+saving.
+The re-orchestration procedure is executed as follows. For
+each rescheduling slot t ∈ T , where |T | = | S
+a∈ ˆA Ma|, a
+single microservice m ∈ Ma, ∀a ∈ ˆA is rescheduled on the
+available nodes according to a rolling update logic: first the
+updated microservice instance is allocated on the destination
+virtual node, then the old existing microservice instance is
+terminated.
+On one hand, such redeploying procedure ensures zero ser-
+vice disruption since the tasks processed by each rescheduled
+microservice are handed over to the updated copy before
+terminating the old instance (note that this is not the case
+if the rescheduling procedure followed a recreate approach,
+where old microservice instances are terminated first). On
+the other hand, the sequential rescheduling of microservices
+increases the re-orchestration complexity. The simultaneous
+presence of both new and old microservice instances tempo-
+rary increases the resource occupation on the virtual nodes,
+causing continuous fluctuations in resource load during the
+rescheduling procedure. As a consequence, an effective re-
+orchestration algorithm must compute a suitable rescheduling
+order handling such dynamic in order to optimally minimize
+the deployment cost. Furthermore, the complexity of such task
+is further exacerbated by the locality constraints that must be
+preserved after the rescheduling procedure completion. In the
+next section, we design an optimization problem addressing
+these challenges.
+IV. P ROBLEM FORMULATION
+A. Optimal re-orchestration solution
+We propose an integer linear problem formulation to
+compute the optimal disruption-free rescheduling order that,
+starting from a deployment configuration SA, produces a
+new feasible deployment configuration S ˆA minimizing the
+deployment cost. We introduce the binary optimization vari-
+able yn, n∈ N indicating if a virtual node is hosting any
+microservice, hence yn = 1 if ∃m ∈ Ma, ∀a ∈ A such
+that sa,m,n = 1, yn = 0 otherwise. Similarly, we denote the
+binary optimization variable xt
+a,m,n that indicates when the
+allocation of a microservice on a selected node is performed,
+hence xt
+a,m,n = 1 if microservice m ∈ Ma, ∀a ∈ ˆA is
+allocated on node n ∈ N during the rescheduling time
+slot t ∈ T , xt
+a,m,n = 0 otherwise. Moreover, we denote
+as ∆Cn = Cn − P
+a∈A
+P
+m∈M sa,m,nra,m, ∀n ∈ N the
+available capacity on each virtual node according to the initial
+deployment configuration SA. Leveraging these variables, we
+design the following optimization problem as
+min
+y,x
+X
+n∈N
+pnCn · yn (2)
+Subject to
+X
+a∈ ˆA
+X
+m∈Ma
+X
+t∈T
+ˆra,mxt
+a,m,n ≤ yn∆Cn ∀n ∈ N (3)
+X
+t∈T
+xt
+a,m,n +
+X
+t∈T
+xt
+a,m′,n′ ≤ 1 + ℓ(n,n′)
+a,m,m′
+∀m, m′ ∈ Ma, ∀a ∈ ˆA, ∀n, n′ ∈ N
+(4)
+X
+t′∈Tt′ <t
+n X
+n′∈N
+h X
+a∈ ˆA
+X
+m∈Ma
+sa,m,n′
+
+xt′
+a,m,nˆra,m
+
+−
+X
+a′∈ ˆA
+X
+m′̸=m∈Ma
+sa′,m′,n
+
+xt′
+a′,m′,n′ra′,m′
+io
+≤ ∆Cn
+∀n ∈ N, ∀t ∈ T
+(5)
+X
+t∈T
+X
+n∈N
+xt
+a,m,n = 1 ∀m ∈ Ma, ∀a ∈ ˆA (6)
+
+
+--- Página 4 ---
+
+X
+m∈Ma
+X
+n∈N
+xt
+a,m,n = 1 ∀t ∈ T, ∀a ∈ ˆA (7)
+yn = 1 ∀n : sa,m,n = 1, m∈ Ma, a∈ A\ ¯A (8)
+yn, xt
+a,m,n ∈ {0, 1} ∀a ∈ ˆA, ∀m ∈ Ma, ∀n ∈ N, ∀t ∈ T
+(9)
+The objective function (2) computes the total deployment
+cost as a summation of the costs associated to each multi-
+cloud virtual node. Constraint (3) ensures the final deployment
+resource occupation is feasible by guaranteeing that the new
+resource configuration of the rescheduled microservices does
+not exceed the assigned node capacity. Moreover, it links
+the rescheduling optimization variable xt
+a,m,n to the node
+optimization variable yn by making sure that unused nodes are
+not eligible for rescheduling. Constraint (4) enforces locality
+constraints by guaranteeing that a given microservice pair
+m, m′ cannot be allocated on nodes n and n′ in different clus-
+ters if ℓ(n,n′)
+a,m,m′ = 0. Constraint (5) implements the rescheduling
+procedure as rolling update by ensuring that in each time slot t
+the rescheduled microservices in previous times slot 0, .., t′, ..t
+has never exceeded the available capacity ∆Cn in each node.
+In detail, the first addend within the square bracket computes
+the resource occupation of each microservice m rescheduled
+on node n according to the updated resource configuration
+ˆra,m given the initial deployment configuration sa,m,n (note
+that we also account for microservices that can be rescheduled
+on the same node when n′ = n, meaning that the old and
+updated microservice instances coexist on the same node
+during time slot t′). Conversely, the second addend computes
+the amount of resources ra,m freed up by the rescheduling
+of each microservice m′ ̸= m that was initially allocated on
+node n and has been relocated on node n′. In other words, this
+expression progressively monitors in each scheduling slot the
+increase/decrease of resource occupation in each virtual node
+caused by the rescheduling of microservices from/to other
+active virtual nodes. Constraints (6) and (7) guarantees that
+every microservice is rescheduled once in each time slot t and
+that it is uniquely assigned to node n, respectively. Constraint
+(8) makes sure that the virtual nodes hosting non-reschedulable
+microservices, i.e. ∀m ∈ Ma, a ∈ A\ ¯A, are forced to be
+included as active virtual nodes, thus contributing to the overall
+deployment cost. Finally, constraint (9) expresses the integer
+nature of the problem.
+Intuitively, the resulting problem formulation can be reduced
+to a Bin Packing problem formulation when the rescheduling
+order and locality constraints are neglected, hence its com-
+plexity is NP-Hard [16]. For this reason, it is unpractical for
+large-scale deployment scenarios composed by a high number
+of microservices and virtual nodes. In the next section, we pro-
+pose a heuristic algorithm approximating the optimal solution
+in order to lower the microservice rescheduling computational
+complexity.
+B. Heuristic re-orchestration algorithm
+Essentially, the proposed optimal formulation solves to two
+tasks simultaneously: i) it computes a new deployment config-
+uration S ˆA that, given the microservices locality requirements,
+minimizes the number of multi-cloud virtual nodes based on
+their price, ii) it computes a microservice rescheduling order
+Algorithm 1 Allocation phase
+1: Input: ˆA, N, pn, ∆Cn, ℓ(n,n′)
+a,m,m′, ˆra,m
+2: Output: ˜S ˆA = {sa,m,n}
+3: Initialize sa,m,n = 0, ∀m ∈ Ma, ∀a ∈ ˆA, ∀n ∈ N
+4: Initialize cluster resource occupation rNi = 0
+5: Initialize node resource availability ˜∆Cn = ∆Cn
+6: for a ∈ ˆA do
+7: for i ∈ {0, ..., R− 1} do
+8: Compute cluster score cNi =
+P
+n∈Ni
+˜∆Cn
+Cn
+9: end for
+10: Select ˜Ni = argmin{cNi }
+11: Compute ˜Ma = {m : ℓ(n,n′)
+a,m,m′ = 0, m′ ∈ Ma, n∈ ˜Ni, n′ ∈
+Ni}
+12: for m ∈ ˜Ma do
+13: Select ˜n = argmin{ ˜∆Cn : n ∈ ˜Ni ∧ˆra,m ≤ ∆Cn}
+14: if ˜n ̸= {∅} then
+15: sa,m,n = 1
+16: ˜∆Cn ← ˜∆Cn − ˆra,m
+17: end if
+18: end for
+19: end for
+20: Compute ¯M = {m : m ∈ Ma\ ˜Ma, ∀a ∈ ˆA}
+21: Sort ¯M in decreasing order of ˆra,m
+22: for m ∈ ¯M do
+23: Select ˜n = argmin{pn ˜∆Cn : ˆra,m ≤ ∆ ˜Cn}
+24: if ˜n ̸= {∅} then
+25: sa,m,n = 1
+26: ˜∆Cn ← ˜∆Cn − ˆra,m
+27: end if
+28: end for
+that, given the initial deployment configuration SA, ensures
+that S ˆA is achieved without service disruption. Following this
+observation, instead of performing these tasks at the same
+time, we approximate the optimal solution by designing a
+two-step heuristic algorithm in order to prioritize a signif-
+icantly lower computational complexity while tolerating a
+minor increase in the probability of QoS violation and service
+disruption.
+In the first phase, referred to as Allocation phase, the
+algorithm ignores the rescheduling order as well as the initial
+deployment configuration SA and focuses on the computa-
+tion of a deployment configuration ˜S ˆA that minimizes the
+deployment cost while satisfying the locality constraints with
+high probability. We report the main steps of this phase
+in Algorithm 1. In lines 6-19 we first progressively deploy
+microservices belonging to the same application that have
+some locality constraint. In detail, in lines 7-9 we assign
+to each cluster a score cNi that reflects the percentage of
+overall available resources. Then, in lines 10-18 we select the
+cluster with the lowest resource occupation, and we allocate
+the microservices on the related least-expensive virtual nodes
+having the currently highest resource occupation as quantified
+by the metric pn ˜∆Cn. Successively, in lines 20-28 we sort
+the reaming microservices, defined by the set ¯M, in decreas-
+ing order of requested resources ˆra,m and we progressively
+allocate them on the least-expensive and most-loaded virtual
+node employing the same metric used for the co-located
+microservices. The proposed allocation procedure reduces the
+
+
+--- Página 5 ---
+
+Algorithm 2 Ordering phase
+1: Input: SA, ˜S ˆA, ∆Cn, ˆra,m, ra,m
+2: Output: xt
+a,m,n
+3: Initialize xt
+a,m,n = 0, ∀m ∈ Ma, ∀a ∈ ˆA, ∀n ∈ N, ∀t ∈ T
+4: Initialize M = {m : m ∈ Ma, ∀a ∈ ˆA}
+5: Initialize scheduling slot t = 0
+6: Initialize node resource availability ˜∆Cn = ∆Cn
+7: for m ∈ Ma, ∀a ∈ ˆA do
+8: for n ∈ N do
+9: if sa,m,n = 1 then
+10: Compute score ca,m,n = ˆra,m
+sa,m,n ˜∆Cn
+11: end if
+12: end for
+13: end for
+14: while ∃m ∈ M do
+15: Select m and n s.t. argmin{ca,m,n}
+16: if ˜∆Cn − ˆra,m ≥ 0 then
+17: xt
+a,m,n = 1
+18: Update ˜∆Cn ← ˜∆Cn − ˜sa,m,nˆra,m
+19: Update ˜∆Cn′ ← ˜∆Cn′ + sa,m,n′ra,m
+20: Remove m from M and update ca,m,n
+21: Increase t ← t + 1
+22: else
+23: Select next m′ ̸= m and n s.t. argmin{ca,m,n}
+24: Repeat steps 14-20
+25: if ∄m reschedulable in time slot t then
+26: Select m′ s.t. argmax{ra,m}
+27: Update ˜∆Cn ← ˜∆Cn + sa,m′,nra,m′
+28: Remove m′ from M and update ca,m,n
+29: Increase t ← t + 1
+30: end if
+31: end if
+32: end while
+chances of locality constraints violations by evenly distributing
+co-located microservices across different clusters and, at the
+same time, it mitigates deployment cost by prioritizing the
+allocation on active nodes having a low price.
+In the second phase, referred to as Ordering phase, the
+algorithm computes a feasible rescheduling order of microser-
+vices that reshapes the initial deployment configuration SA
+into the configuration ˜S ˆA, that was obtained in the Allocation
+phase, by enforcing constraint (5) in the optimal formulation.
+We report the main steps of this phase in Algorithm 2. The
+general idea of the ordering scheme is to reschedule in each
+time slot the microservice having the minimum impact on the
+resource load of the allocated node so to lower the chance
+of an unfeasible rescheduling step (i.e., the allocation on a
+node that cannot accommodate the resources requested by the
+microservice in that time slot). In the case such event occurs,
+we turn off the microservice in order to free up the resources
+on the currently allocated node, thus easing the rescheduling
+of the remaining microservices in next time slots. In detail,
+in lines 7-13 we compute the aforementioned score ca,m,n for
+each microservice. Then, as long as there are microservices
+to reschedule, in line 15 we select the candidate microservice
+according to the minimum score. In line 16 we check the
+allocation feasibility on the destination node, that is identified
+by ˜sa,m,n, in terms of resource availability. If this is the case,
+TABLE I: Simulation parameters
+Number of applications {10, 100}
+Microservices per application 5
+Number of clusters {2, 4}
+Inter-cluster network latency 50ms
+Number of virtual nodes {16, 120}
+Number of vCPU 8 cores
+Available RAM 64 GB
+Normalized cost per multi-cloud node pnCn = 1
+Microservice CPU request [1.5, 3.5] vCPU
+Microservice RAM demand [0.2, 0.5] GB
+in line 17-21 we perform the rescheduling in time slot t, we
+update the available resources on the source and destination
+nodes accordingly (the source node is the original allocation
+of the rescheduled microservice as indicated in S ˆA), and we
+proceed with next scheduling slot t + 1. Otherwise, in lines
+23-24 we select the next microservice of minimum score and
+repeat the previously defined steps. In the scenario where
+no microservice can be rescheduled according to ˜sa,m,n due
+to resource unavailability in rescheduling slot t, we remove
+the microservice currently requiring the highest amount of
+resources ra,m from the list of reschedulable microservices
+and we consider it as terminated by updating the node resource
+utilization on the related source node in lines 26-28. Then, we
+proceed with the next rescheduling slot in line 29.
+V. P ERFORMANCE EVALUATION
+A. Simulation setup
+We implemented the simulation environment using Python.
+In particular, we employed PySCIPOpt library to solve (2)-
+(9) using SCIP optimizer, which is a non-commercial solver
+for mixed integer programming [17]. We compare the per-
+formance of the optimal and heuristic approaches against
+two benchmark schemes that simulate the same Kubernetes
+scheduling logic under two different microservice deployment
+procedures. We denoted these schemes as:
+• Rolling update : it sequentially replaces reschedulable
+microservices by first allocating the updated instances
+before terminating the old ones.
+• Recreate: it simultaneously replaces reschedulable mi-
+croservices by first terminating all outdated instances
+before deploying the updated ones.
+Moreover, to provide a fair performance comparison with our
+approach, we replicated the Kubernetes scheduling decision
+process in order to minimize the deployment cost while
+preserving QoS requirements. Specifically, we combine the
+usage of MostResourceFit, NodeAffinity, PodAffinity schedul-
+ing plugins provided by the default Kubernetes scheduler
+implementation [18]. In particular, MostResourceFit paired
+with NodeAffinity allows prioritizing the packing of microser-
+vices on the cheapest heavy-loaded virtual nodes. Similarly,
+PodAffinity allows prioritizing the intra-cluster co-location of
+delay-sensitive microservices by assigning high affinity values.
+We consider the following metrics to compare the performance
+of the aforementioned schemes:
+• Deployment cost : it measures the economic cost of the
+deployment after the completion of the re-orchestration
+procedure as the summation of the active virtual nodes
+prices.
+
+
+--- Página 6 ---
+
+10 20 30 40 50
+Number of reschedulable microservices
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13Cumulative virtual node cost
+Optimal
+Heu
+Recreate
+RollingUpdate
+Max cost
+(a) Deployment cost
+10 20 30 40 50
+Number of reschedulable microservices
+0
+5
+10
+15
+20
+25Number of turned off microservices
+Optimal
+Heu
+Heu (random)
+Recreate
+RollingUpdate (b) Disruption cost
+10 20 30 40 50
+Number of reschedulable microservices
+0
+10
+20
+30
+40
+50QoS violation probability (%)
+Optimal
+Heu
+Recreate
+RollingUpdate (c) QoS violation
+Fig. 2: Results obtained when the number of regional cluster is R = 2. The total number of virtual nodes in each cluster is
+|N0| = 4, |N1| = 12. The total number of microservices is 50 (10 apps of 5 ms each). The number of vertically down scaled
+microservices is 10.
+10 20 30 40 50
+Number of reschedulable microservices
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13Cumulative virtual node cost
+Optimal
+Heu
+Recreate
+RollingUpdate
+Max cost
+(a) Deployment cost
+10 20 30 40 50
+Number of reschedulable microservices
+0
+5
+10
+15
+20
+25Number of turned off microservices
+Optimal
+Heu
+Heu (random)
+Recreate
+RollingUpdate (b) Disruption cost
+10 20 30 40 50
+Number of reschedulable microservices
+0
+10
+20
+30
+40
+50QoS violation probability (%)
+Optimal
+Heu
+Recreate
+RollingUpdate (c) QoS violation
+Fig. 3: Results obtained when the number of regional cluster is R = 4. The total number of virtual nodes in each cluster is
+|N0| = |N1| = |N2| = |N3| = 4. The total number of microservices is 50 (10 apps of 5 ms each). The number of down scaled
+microservices is 10.
+• Disruption cost: it measures the service disruption sever-
+ity as the number of turned-off microservices due to an
+unfeasible computation of a microservice rescheduling
+order.
+• QoS violation probability : it measures the probability
+that a locality constraint is not satisfied after the com-
+pletion of the re-orchestration procedure. It is computed
+as the share of violated locality constraints due to the
+allocation of microservices on different clusters.
+We considered multiple simulation scenarios composed by a
+different number of applications and multi-cloud virtual nodes.
+For each scenario, we computed the initial deployment config-
+uration SA as follows. First, given a number of applications,
+we randomly generated a resource request configuration ra,m
+according to the values in [19], which analyzed the perfor-
+mance of several demos of microservice-based applications
+on different metrics including CPU utilization and memory
+consumption. Then, we assigned each microservice to the
+available nodes such that the average resource occupation
+of each node was at least 80% of the maximum capacity
+(we considered the minimum value between CPU and RAM
+resources), which was assumed to be the same for every
+node. Then, we synthetically created the communication flows
+between microservices of the same application according to
+the Barabasi-Albert graph model [20]. The latter can be
+used to generate realistic topologies of communication flows
+between microservices following a preferential node attach-
+ment rule as analyzed in [21]. We associated to each flow a
+maximum tolerable latency by uniformly sampling the inter-
+val [20ms, 100ms], whose boundaries express latency-critical
+and latency-agnostic communication flows, respectively. Given
+these values, we generated the locality constraints ℓ(n,n′)
+m,m′ for
+each microservice pair given the inter-cluster network latency,
+which was assumed to be the same between each cluster. This
+procedure provides a starting deployment configuration that
+always satisfies the locality constraints and that achieves a
+high resource utilization.
+Based on such deployment, we assumed that the 20% of the
+deployed applications (randomly selected) required a resource
+down scaling in order to improve the resource utilization effi-
+ciency during low-intensity workload regimes. We arbitrarily
+selected this percentage in order to reproduce a conservative
+and more realistic scenario where only a fraction of the
+deployed applications requires a new resource reconfiguration.
+We down scaled by 50% the CPU resources assigned to
+the related microservices, hence the corresponding new CPU
+allocation was computed as ˆr(cpu)
+a,m = 0.5 × r(cpu)
+a,m . Conversely,
+we considered as unchanged the memory occupation, hence
+ˆr(ram)
+a,m = r(ram)
+a,m . We determined these scaling parameters
+based on the CPU and memory consumption statistics of appli-
+cations deployed on the Alibaba Cloud cluster, as documented
+in [22]. The analysis showed a periodic pattern for the CPU
+usage, that fluctuated around the 50% of its average value, and
+a relatively stable pattern for the memory occupation.
+We evaluated the re-orchestration performance of the con-
+sidered schemes by repeating the aforementioned process
+50 items and averaging the results. We resume the main
+simulation parameters in Table I.
+B. Simulation results
+We initially consider a small deployment configuration due
+to the time required by the optimal formulation to compute
+the solution. In this way, we can assess the quality of the
+heuristic solution approximation while analyzing the behavior
+of other schemes. In Fig. 2, we show the results obtained
+for each considered metric when R = 2 . In general, in
+Fig. 2a, we observe that all schemes provide better cost
+gains as the number of reschedulable microservices increases
+
+
+--- Página 7 ---
+
+250 500
+Number of reschedulable microservices
+40
+50
+60
+70
+80
+90
+100Cumulative virtual node cost
+Min Cost
+Max Cost
+Heu
+Recreate
+RollingUpdate
+(a) Deployment cost
+250 500
+Number of reschedulable microservices
+0
+25
+50
+75
+100
+125
+150Number of turned off ms
+Heu
+Heu (random)
+Recreate
+RollingUpdate (b) Disruption cost
+250 500
+Number of reschedulable microservices
+0
+10
+20
+30
+40
+50
+60QoS violation probability (%)
+Heu
+Recreate
+RollingUpdate (c) QoS violation
+Fig. 4: Results obtained when the number of regional cluster is R = 4. The total number of virtual nodes in each cluster is
+|N0| = |N1| = |N2| = |N3| = 30. The total number of microservices is 500 (100 apps of 5 ms each). The number of vertically
+down scaled microservices is 100.
+10 20 30 40 50
+Number of reschedulable microservices
+10 4
+10 3
+10 2
+10 1
+100
+101
+102
+103
+104
+Computational time (s)
+Optimal
+Heu
+Recreate
+RollingUpdate
+Fig. 5: Solution computation time when the number of regional
+cluster is R = 4 and the number of microservices is 50.
+compared to the initial deployment cost indicated by Max
+Cost curve. A higher number of reschedulable microservices
+ensures a higher degree of freedom to each algorithm, which
+can compute a more effective microservice repacking that
+leads to a lower number of active virtual nodes. In detail, the
+Rolling Update scheme provides the worst cost minimization
+performance due to the fact that it progressively computes the
+assignment of each microservice according to the current load
+in each virtual node that keeps varying during the rescheduling
+phase. This effect severely degrades its performance since the
+rescheduling decision performed in a given time slot may be
+largely suboptimal in future time slots.
+Conversely, the heuristic and Recreate scheme provides
+a good approximation of the optimal solution as they both
+compute the rescheduling order as if it was meant for an initial
+deployment phase, where applications are deployed for the first
+time and virtual nodes are empty. This strategy guarantees
+that the resource load in each virtual node monotonically
+increases after each rescheduling step, ensuring a reliable
+resource utilization efficiency.
+However, compared to the Recreate scheme which requires
+the complete shutdown of the deployed applications before
+computing the microservice rescheduling, the proposed heuris-
+tic ensures a close-to-zero disruption cost like the optimal
+algorithm and Rolling Update schemes (which are disruption-
+free by design) as shown in Fig. 2b. This is due to the Ordering
+phase that computes a non-trivial rescheduling order capable
+of accommodating most of the temporary burst of resource
+occupation derived from the simultaneous coexistence of the
+old and updated microservice instances. We better highlight
+the benefit of this approach by also showing the disruption cost
+obtained by a heuristic algorithm using a random Ordering
+phase, denoted as Heu (Random), where the rescheduling
+order is indeed randomly generated.
+Similarly, as shown in Fig. 2c, the heuristic and optimal
+schemes also ensure a zero probability of violating the locality
+constraints thanks to a suitable deployment of microservices
+in both clusters. The conservative approach implemented by
+the Allocation phase of the heuristic scheme ensures that
+microservices requiring co-location are reassigned first and
+are evenly distributed among the available clusters. This strat-
+egy reduces the chances of scenarios where the aggregated
+capacity of a cluster is supposed to accommodate co-located
+microservices, but the subsequent node assignment fails due to
+an insufficient resource availability. In contrast, the Recreate
+and Rolling Update schemes provide considerable higher QoS
+violation probability, which increases as more microservices
+are rescheduled. This is due to the fact that they compute the
+microservice rescheduling based on a greedy approach that
+jointly consider the cost minimization together with the QoS
+fulfillment. This behavior may lead to conflicting rescheduling
+decisions as the cost minimization tends to compact the mi-
+croservice deployment thanks to the metrics MostResourceFit
+and NodeAffinity on least expensive nodes, saturating them
+and thus increasing the chances to fail the allocation of
+microservices with PodAffinity requirements.
+To assess performance in a more complex multi-cloud
+scenario, in Fig. 3 we also plot the results when the number
+of multi-cloud cluster is R = 4 while maintaining the same
+number of virtual nodes as in the previous scenario (in other
+words, each region cluster has a lower capacity). In general, we
+observe a degradation of performance of all schemes due to the
+more challenging locality constraints. In particular, as shown
+in Fig. 3a, the optimal solution suffers the least performance
+loss as it is capable of adapting the microservice rescheduling
+order to guarantee no disruption and QoS violation with a
+minimum loss in terms of deployment cost saving. Similarly,
+even though with a more visible performance gap, the heuristic
+replicates the optimal scheme dynamic and trades off a bigger
+deployment cost to maintain a low disruption cost and QoS
+violation probability, as depicted in Fig. 3b and in Fig.
+3c, respectively. Conversely, the growing complexity in the
+accommodation of the locality constraints further amplifies
+the rescheduling procedure limits of the Recreate and Rolling
+Update schemes, as previously discussed. As a matter of
+fact, in a real-world scenario, the resulting re-orchestrated
+deployment configuration may be unpractical due to the high
+QoS violation probability.
+In Fig. 4, we consider a larger deployment configuration
+to better analyze the heuristic scheme performance in a more
+realistic scenario composed by a higher number of applica-
+tions and nodes. Note that we omit the evaluation of the
+optimal scheme due to the prohibitive computational time.
+
+
+--- Página 8 ---
+
+Moreover, since all the considerations previously outlined for
+each scheme still hold, we restrict the analysis by showing the
+results when 50% and 100% of microservices can be resched-
+uled. In general, the heuristic scheme provides a consider-
+able higher gain in terms of deployment cost minimization
+compared to the Rolling Update approach as shown in Fig.
+4a. In particular, the achieved cost is close to the minimum
+obtainable value, indicated by Min Cost curve, that we plot
+as performance lower bound in order to better highlight the
+effectiveness of the proposed scheme. Similarly, we observe
+a slight increase in the disruption cost and QoS violation
+probability achieved by the heuristic scheme that nonetheless
+outperforms the Recreate and Rolling Update approaches as
+shown in Fig.4b and in Fig.4c, respectively. We remark the
+advantage provided by the Ordering phase of the proposed
+heuristic over a random microservice ordering. This is due
+to the fact that the Ordering phase prioritizes a conservative
+approach that first reschedules microservices having a low
+impact on the overall resource occupation of the destination
+node. As a result, this strategy provides a higher chance to
+successfully accommodate the rescheduled microservices in
+subsequent time slots and help containing the disruption cost
+when the number of reschedulable microservices increases.
+Finally, we report the computational performance in Fig.5.
+As already anticipated, the optimal solution is unsuited for
+large-scale deployment scenarios due to the high computa-
+tional complexity that is required even for small deployments.
+Differently, the proposed heuristic algorithm significantly re-
+duces the calculation time and serves as a practical alternative
+to the optimal approach. Moreover, although the Recreate and
+Rolling Update schemes are characterized by faster computa-
+tion time, the substantial performance improvements provided
+by the heuristic scheme makes the latter a superior choice for
+real-world scenarios.
+VI. C ONCLUSION
+We addressed the problem of lowering the deployment
+cost of microservice-based applications hosted on geograph-
+ically distributed multi-cloud systems throughout a suitable
+microservice re-orchestration scheme. Given an initial deploy-
+ment configuration, the proposed optimization-based strategy
+efficiently repacks microservices at runtime on the available
+virtual nodes based on a rolling update scheduling logic. The
+resulting microservice reallocation minimizes the economic
+cost associated to the usage of multi-cloud virtual nodes and, at
+the same, preserves the locality requirements of microservices
+by guaranteeing their co-location on virtual nodes belonging
+to the same cluster. To overcome the prohibitive computational
+complexity of the optimal approach, we also proposed a low-
+complexity two-phase heuristic to approximate the optimal
+solution. The results showed that the proposed approach out-
+performed baseline schemes, leveraging Kubernetes scheduler
+configuration options, in terms of cost deployment minimiza-
+tion, disruption cost and QoS violation.
+ACKNOWLEDGEMENTS
+This work has received funding from the EU Horizon Eu-
+rope R&I Programme under Grant Agreement no. 101070473
+(FLUIDOS).
+REFERENCES
+[1] J. Hong, T. Dreibholz, J. A. Schenkel, and J. A. Hu, “An overview
+of multi-cloud computing,” in Web, Artificial Intelligence and Network
+Applications. Springer, 2019, pp. 1055–1068.
+[2] G. Chatzithanasis, E. Filiopoulou, C. Michalakelis, and M. Nikolaidou,
+“Exploring cost-efficient bundling in a multi-cloud environment,” Sim-
+ulation Modelling Practice and Theory , vol. 111, p. 102338, 2021.
+[3] L. A. Vayghan, M. A. Saied, M. Toeroe, and F. Khendek, “Deploy-
+ing microservice based applications with kubernetes: Experiments and
+lessons learned,” in 2018 IEEE 11th international conference on cloud
+computing (CLOUD). IEEE, 2018, pp. 970–973.
+[4] M. A. Tamiru, G. Pierre, J. Tordsson, and E. Elmroth, “mck8s: An
+orchestration platform for geo-distributed multi-cluster environments,”
+in 2021 International Conference on Computer Communications and
+Networks (ICCCN). IEEE, 2021, pp. 1–10.
+[5] K. Senjab, S. Abbas, N. Ahmed, and A. u. R. Khan, “A survey of
+kubernetes scheduling algorithms,” Journal of Cloud Computing, vol. 12,
+no. 1, p. 87, 2023.
+[6] A. F. Baarzi and G. Kesidis, “Showar: Right-sizing and efficient schedul-
+ing of microservices,” in Proceedings of the ACM Symposium on Cloud
+Computing, 2021, pp. 427–441.
+[7] N. C. Mendonc ¸a, P. Jamshidi, D. Garlan, and C. Pahl, “Developing
+self-adaptive microservice systems: Challenges and directions,” IEEE
+Software, vol. 38, no. 2, pp. 70–79, 2019.
+[8] V . Singh and S. K. Peddoju, “Container-based microservice architecture
+for cloud applications,” in 2017 International Conference on Computing,
+Communication and Automation (ICCCA) . IEEE, 2017, pp. 847–852.
+[9] O. Tomarchio, D. Calcaterra, and G. Di Modica, “Cloud resource
+orchestration in the multi-cloud landscape: a systematic review of
+existing frameworks,” Journal of Cloud Computing , vol. 9, pp. 1–24,
+2020.
+[10] F. Jiang, K. Ferriter, and C. Castillo, “A cloud-agnostic framework
+to enable cost-aware scheduling of applications in a multi-cloud en-
+vironment,” in NOMS 2020-2020 IEEE/IFIP Network Operations and
+Management Symposium. IEEE, 2020, pp. 1–9.
+[11] S. Wang, Z. Ding, and C. Jiang, “Elastic scheduling for microservice
+applications in clouds,” IEEE Transactions on Parallel and Distributed
+Systems, vol. 32, no. 1, pp. 98–115, 2020.
+[12] Y . Aldwyan, R. O. Sinnott, and G. T. Jayaputera, “Elastic deployment
+of container clusters across geographically distributed cloud data centers
+for web applications,” Concurrency and Computation: Practice and
+Experience, vol. 33, no. 21, p. e6436, 2021.
+[13] Z. Zhong and R. Buyya, “A cost-efficient container orchestration strategy
+in kubernetes-based cloud computing infrastructures with heterogeneous
+resources,” ACM Transactions on Internet Technology (TOIT) , vol. 20,
+no. 2, pp. 1–24, 2020.
+[14] A. R. Sampaio, J. Rubin, I. Beschastnikh, and N. S. Rosa, “Improving
+microservice-based applications with runtime placement adaptation,”
+Journal of Internet Services and Applications , vol. 10, no. 1, pp. 1–
+30, 2019.
+[15] A. Kwan, J. Wong, H.-A. Jacobsen, and V . Muthusamy, “Hyscale:
+Hybrid and network scaling of dockerized microservices in cloud data
+centres,” in 2019 IEEE 39th International Conference on Distributed
+Computing Systems (ICDCS) . IEEE, 2019, pp. 80–90.
+[16] S. Martello and P. Toth, “Lower bounds and reduction procedures for
+the bin packing problem,” Discrete applied mathematics, vol. 28, no. 1,
+pp. 59–70, 1990.
+[17] S. Maher, M. Miltenberger, J. P. Pedroso, D. Rehfeldt, R. Schwarz, and
+F. Serrano, “Pyscipopt: Mathematical programming in python with the
+scip optimization suite,” in Mathematical Software–ICMS 2016: 5th In-
+ternational Conference, Berlin, Germany, July 11-14, 2016, Proceedings
+5. Springer, 2016, pp. 301–307.
+[18] Kubernetes, “Scheduler configuration,” https://kubernetes.io/docs/
+reference/scheduling/config/, [Online; accessed October 2023].
+[19] A. Detti, L. Funari, and L. Petrucci, “ µbench: an open-source factory of
+benchmark microservice applications,” IEEE Transactions on Parallel
+and Distributed Systems , vol. 34, no. 3, pp. 968–980, 2023.
+[20] V . N. Zadorozhnyi and E. B. Yudin, “Structural properties of the scale-
+free barabasi-albert graph,” Automation and Remote Control , vol. 73,
+pp. 702–716, 2012.
+[21] V . Podolskiy, M. Patrou, P. Patros, M. Gerndt, and K. B. Kent, “The
+weakest link: revealing and modeling the architectural patterns of
+microservice applications,” 30th Annual International Conference on
+Computer Science and Software Engineering , 2020.
+[22] B. Everman, N. Rajendran, X. Li, and Z. Zong, “Improving the cost
+efficiency of large-scale cloud systems running hybrid workloads-a case
+study of alibaba cluster traces,” Sustainable Computing: Informatics and
+Systems, vol. 30, p. 100528, 2021.
