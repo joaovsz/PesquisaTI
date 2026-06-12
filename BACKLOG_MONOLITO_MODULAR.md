@@ -26,13 +26,14 @@ Como fatores técnicos, operacionais e econômicos influenciam a reestruturaçã
 
 ## Justificativa Inicial
 
-O tema é viável porque há acesso a um contexto corporativo real em que equipes de TI discutem ou executam reestruturações entre microsserviços e monólitos. O caso possui potencial empírico por envolver:
+O tema foi validado com o tech lead como viável para estudo acadêmico, desde que os dados sejam anonimizados. Há acesso a um contexto corporativo real em que equipes de TI discutem ou executam reestruturações entre microsserviços e monólitos. O caso possui potencial empírico por envolver:
 
 - equipe de TI com desenvolvedores, analistas de negócio e liderança técnica;
 - dados históricos no Azure DevOps;
 - informações de esforço, tarefas, bugs, incidentes e possivelmente custos;
 - contexto arquitetural relevante, incluindo microsserviços que compartilham o mesmo banco de dados;
 - possibilidade de survey com profissionais envolvidos.
+- autorização para uso de dados agregados de custo de nuvem.
 
 ## Hipótese Inicial
 
@@ -72,12 +73,13 @@ A matriz temática da literatura está em:
 
 ### Decisão com Liderança
 
-- [ ] Conversar com o tech lead sobre viabilidade do tema.
-- [ ] Confirmar se é permitido usar dados agregados do Azure DevOps.
-- [ ] Confirmar se é permitido aplicar survey com a equipe.
-- [ ] Confirmar se a organização precisa ser anonimizada.
-- [ ] Confirmar quais dados financeiros podem ser usados.
-- [ ] Confirmar se jurídico/compliance precisa autorizar.
+- [x] Conversar com o tech lead sobre viabilidade do tema.
+- [x] Confirmar se é permitido usar dados agregados do Azure DevOps.
+- [x] Confirmar se é permitido aplicar survey com a equipe.
+- [x] Confirmar se a organização precisa ser anonimizada.
+- [x] Confirmar quais dados financeiros podem ser usados.
+- [x] Confirmar se jurídico/compliance precisa autorizar.
+- [x] Registrar autorização e limites em `textos/monolito-modular/Registro de Viabilidade e Autorizacao.md`.
 
 ### Revisão de Literatura
 
@@ -109,6 +111,7 @@ A matriz temática da literatura está em:
 
 ### Metodologia
 
+- [x] Criar protocolo metodológico inicial.
 - [ ] Definir período de análise dos dados do Azure DevOps.
 - [ ] Definir quais work items serão coletados.
 - [ ] Definir métricas quantitativas.
@@ -144,7 +147,15 @@ A matriz temática da literatura está em:
 - Não expor valores financeiros brutos sem autorização.
 - Não expor endpoints, credenciais, infraestrutura ou informações estratégicas.
 - Trabalhar com dados agregados e anonimizados.
-- Solicitar autorização antes de usar dados internos.
+- Usar dados internos conforme autorização inicial do tech lead.
+- Revisar o texto final para evitar identificação indireta da organização.
+
+## Arquivos Metodológicos
+
+| Arquivo | Finalidade |
+|---|---|
+| `textos/monolito-modular/Registro de Viabilidade e Autorizacao.md` | Documenta viabilidade, autorizações e limites informados pelo tech lead |
+| `textos/monolito-modular/Protocolo Metodologico Inicial.md` | Define desenho metodológico, fontes de dados, métricas e estratégia de análise |
 
 ## Prompt Sugerido Para a Próxima Sessão
 
