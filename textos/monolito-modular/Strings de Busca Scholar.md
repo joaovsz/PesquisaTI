@@ -2,6 +2,8 @@
 
 Tema: microsserviços, monolito modular, migração arquitetural e fatores técnicos, operacionais e econômicos.
 
+Recorte temporal obrigatório: publicações de 2021 a 2026.
+
 ## Pergunta de Pesquisa Provisória
 
 Quais fatores técnicos, operacionais e econômicos influenciam a decisão de migrar de uma arquitetura baseada em microsserviços para um monolito modular em sistemas corporativos?
@@ -134,6 +136,7 @@ Estas buscas ajudam a identificar se há pouca literatura sobre migração rever
 
 Incluir artigos que atendam pelo menos um dos critérios:
 
+- publicados entre 2021 e 2026;
 - discutem microsserviços e seus trade-offs;
 - comparam microsserviços com monólitos ou monólitos modulares;
 - analisam migração arquitetural;
@@ -146,6 +149,7 @@ Incluir artigos que atendam pelo menos um dos critérios:
 
 Excluir materiais que:
 
+- tenham publicação anterior a 2021;
 - sejam apenas posts opinativos sem base técnica ou acadêmica;
 - discutam microsserviços sem relação com arquitetura, custo, manutenção ou migração;
 - sejam específicos demais de uma tecnologia sem contribuição conceitual;
@@ -178,9 +182,10 @@ Campos:
 ## Estratégia Recomendada
 
 1. Buscar cada string prioritária no Google Scholar.
-2. Registrar os 5 a 10 primeiros resultados relevantes por string.
-3. Remover duplicados.
-4. Classificar relevância como alta, média ou baixa.
-5. Selecionar 5 artigos fundamentais.
-6. Selecionar até 15 artigos complementares.
-7. Fazer fichamento dos artigos selecionados.
+2. Filtrar por período desde 2021, quando a base permitir.
+3. Registrar os 5 a 10 primeiros resultados relevantes por string.
+4. Remover duplicados.
+5. Classificar relevância como alta, média ou baixa.
+6. Selecionar 5 artigos fundamentais.
+7. Selecionar até 15 artigos complementares.
+8. Fazer fichamento dos artigos selecionados.

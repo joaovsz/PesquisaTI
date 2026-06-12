@@ -1,0 +1,1886 @@
+--- Página 1 ---
+
+arXiv:2105.12378v1  [cs.SE]  26 May 2021
+Anomaly Detection and Failure Root Cause Analysis in
+(Micro)Service-Based Cloud Applications: A Survey
+JACOPO SOLDANI and ANTONIO BROGI, University of Pisa, Italy
+The momentum gained by microservices and cloud-native software architecture pushed nowadays enterprise
+IT towards multi-service applications. The proliferation of services and service interactions within applica-
+tions, often consisting of hundreds of interacting service s, makes it harder to detect failures and to identify
+their possible root causes, which is on the other hand crucial to promptly recover and ﬁx applications. Various
+techniques have been proposed to promptly detect failures b ased on their symptoms, viz., observing anoma-
+lous behaviour in one or more application services, as well a s to analyse logs or monitored performance of
+such services to determine the possible root causes for obse rved anomalies. The objective of this survey is
+to provide a structured overview and a qualitative analysis of currently available techniques for anomaly
+detection and root cause analysis in modern multi-service a pplications. Some open challenges and research
+directions stemming out from the analysis are also discusse d.
+1 INTRODUCTION
+With the rise of microservices, multi-service applications became the de-facto standard for deliv-
+ering enterprise IT applications [81]. Many big players are alre ady delivering their core business
+through multi-service applications, with Amazon, Netﬂix, Sp otify, and Twitter perhaps being the
+most prominent examples. Multi-service applications, like mi croservice-based applications, hold
+the promise of exploiting the potentials of cloud computing to o btain cloud-native applications,
+viz., composed by loosely coupled services that can be indepe dently deployed and scaled [40].
+At the same time, services and service interactions proliferat e in modern multi-service appli-
+cations, often consisting of hundreds of interacting services. Th is makes it harder to monitor the
+various services forming an application to detect whether they have failed, as well as to understand
+whether a service failed on its own or in cascade, viz., because some of the services it interacts with
+failed, causing the service to fail as well. The detection and u nderstanding of failures in modern
+multi-service applications is actually considered a concrete “pain” by their operators [81].
+Various solutions have been proposed to automate the detection of failures and to automatically
+determine their possible root causes. Existing solutions for f ailure detection rely on identifying
+anomalies in the behaviour of services, which can be symptomsof their possible failures [58, 60, 90].
+Once an anomaly has been detected in a multi-service applicati on, further analyses are enacted to
+determine the possible root causes for such an anomaly [42, 77] . This allows application operators
+to determine whether the anomaly on a service was due to the serv ice itself, to other services
+underperforming or failing as well, or to environmental reasons, e. g., unforeseen peaks in user
+requests [63] or lack of computing resources in the runtime envi ronment [18].
+Existing solutions for anomaly detection and root cause analysis are however scattered across
+diﬀerent pieces of literature, and often focus only on either ano maly detection or root cause anal-
+ysis. This hampers the work of application operators wishing to equip their multi-service appli-
+cations with a pipeline for detecting anomalies and identifying the ir root causes. To this end, in
+this article we survey the existing techniques for detecting ano malies in modern multi-service ap-
+plications and for identifying the possible root causes of detec ted anomalies. To further support
+an application operator in choosing the techniques most suite d for her application, we also dis-
+cuss the instrumentation needed to apply an anomaly detection/ro ot cause analysis technique, as
+Authors’ address: Jacopo Soldani, jacopo.soldani@unipi.it; Antonio B rogi, antonio.brogi@unipi.it, University of Pisa, Di-
+partimento di Informatica, Largo B. Pontecorvo 3, Pisa, PI, Italy, 56127.
+
+
+--- Página 2 ---
+
+2 J. Soldani and A. Brogi
+well as the additional artifacts that must be provided as input to such techniques. We also high-
+light whether the surveyed techniques already put anomaly det ection and root cause analysis in
+a pipeline, or whether they need to be integrated one another. In th e latter case, we comment on
+whether the type of anomalies that can be observed with a given anomaly detection technique can
+be explained by a given root cause analysis technique.
+We believe that our survey can provide beneﬁts to both practit ioners and researchers working
+with modern multi-service applications. We indeed not only thanhelp them in ﬁnding the anomaly
+detection and root cause analysis techniques most suited to the ir needs, but we also discuss some
+open challenges and possible research directions on the topic.
+The rest of this article is organised as follows. Section 2 intr oduces the terminology used in our
+survey. Sections 3 and 4 provide a structured overview of the ex isting techniques for detecting
+anomalies in multi-service applications and for identifying their root causes, respectively. Section 5
+positions our survey with respect to related work. Section 6 c oncludes the article by discussing
+possible research directions on detecting and explaining anomali es in multi-service applications.
+2 TERMINOLOGY
+Whilst failures denote the actual inability of a service to perform its functions [74], anomalies cor-
+respond to the observable symptoms for such failures [87], e.g., a service slowing its response time,
+reducing its throughput, or logging error events. The problem of anomaly detection in multi-service
+applications hence consists of identifying anomalies that can possibly correspond to failures aﬀect-
+ing their services. Anomalies can be detected either at application-level or at service-level, based
+on whether symptoms of a failure are observed by considering th e application as whole (e.g., per-
+formance degradations or errors shown by its frontend) or by focu sing on speciﬁc services.
+Root cause analysis then consists of identifying the reasons why an application- or se rvice-level
+anomaly has been observed, with the ultimate goal of providing possible reasons for the corre-
+sponding failure to occur. Root cause analysis is enacted with te chniques analysing what has ac-
+tually happened while a multi-service application was running. It is hence not to be confused
+with debugging techniques, which look for the possible reasons for an observed anomaly by re-
+running applications in a testing environment and by trying to replicat e the observed anomaly
+(e.g., as in the delta debugging proposed by Zhou et al. [95]). Root cause analysis techniques in-
+stead only analyse information collected while the applicatio n was running in production (e.g.,
+logs or monitoring data), without re-running the application its elf.
+Anomaly detection and root cause analysis are typically enacted based on runtime information
+collected on the services forming an application, hereafter a lso called application services . Such
+information includes KPIs (Key Performance Indicators) monitored on application servic es, e.g.,
+response time, availability, or resource consumption, as well as the events logged by application
+services. Each logged event provide information on something h appened to the service logging
+such event, e.g., whether it was experiencing some error, hence l ogging an error event, or whether
+it was invoking or being invoked by another service. The events logg ed by a service constitute
+the service logs , whereas the union of all service logs distributed among the services forming an
+application is hereafter referred as application logs.
+Application logs are not to be confused with distributed traces, obtained by instrumenting ap-
+plication services to feature distributed tracing. The latter is a distributed logging method used to
+proﬁle and monitor multi-service applications, which essentia lly consists of (i) instrumenting the
+services forming an application to assign each user request a unique id, (ii) passing such id to all
+services that are involved in processing the request, (iii) inc luding the request id in all log mes-
+sages, and (iv) recording information (e.g., start time, end tim e) about the service invocations and
+
+
+--- Página 3 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 3
+internal operations performed when handling a request in a servic e [72]. All the events generated
+by user requests are hence tracked in the distributed “traces ”, and traces of events generated by
+the same request can be identiﬁed based on the request id.
+3 ANOMALY DETECTION
+We hereafter survey the existing techniques for detecting anoma lies in multi-service applications,
+viz., symptoms of failures aﬀecting the whole application or some of its services. We organise the
+survey by distinguishing three main classes of techniques: we s eparate the techniques enacting
+anomaly detection by directly processing the logs produced by application services (Section 3.1)
+from those requiring to instrument applications, viz., to featu re distributed tracing (Section 3.2)
+or by installing agents to monitor application services (Sectio n 3.3). We ﬁnally discuss the sur-
+veyed anomaly detection techniques, with the support of a reca pping table (Table 1) and by also
+highlighting some open challenges in anomaly detection (Secti on 3.4).
+3.1 Log-based Anomaly Detection Techniques
+Log-based online anomaly detection is typically enacted by exploiting unsupervised machine learn-
+ing algorithms, which are used to process the logs produced by the services forming an application
+to detect whether some anomaly is occurring in some applicatio n service.
+3.1.1 Unsupervised Learning. Online anomaly detection in application services can be enacted by
+exploiting unsupervised learning algorithms to learn a baselinemodelling of the logging behaviour
+of the application services in failure-free runs of an applic ation. The baseline model is then used
+online to detect whether the events newly logged by a service dive rge from the baseline model,
+hence indicating that the service suﬀers from some anomaly. This technique is adopted by OASIS
+[58], Jia et al. [33], and LogSed et al. [34], which we discuss hereafter.
+OASIS [58] starts from the application logs generated in fail ure-free runs of the application,
+which are used as the training data to mine a control-ﬂow graph modelling the baseline application
+behaviour under normal conditions, viz., which events should be l ogged by which service, and in
+which order. OASIS [58] mines log templates from the textual c ontent in the training logs, and
+it clusters the log templates so that all templates originate d by the same log statement go in the
+same cluster. The nodes in the control ﬂow graph are then determ ined by picking a representative
+template from each cluster. The edges are instead mined based o n temporal co-occurrence of log
+templates, upon which OASIS [58] determines the immediate successors of each template, together
+with branching probabilities and expected time lags between ea ch template and its successors.
+Online anomaly detection is then enacted by mapping newly generatedlogs to their corresponding
+templates and by checking whether the arriving log templates ad here to the control-ﬂow graph.
+If none of the templates that should follow a template is logged in the corresponding time lag, or
+if the actual rate of templates following a given template sig niﬁcantly deviates from the expected
+branching probabilities, OASIS [58] considers the applicatio n as aﬀected by a functional anomaly.
+Jia et al. [33] and LogSed et al. [34] provide two other techniques for the detection of functio nal
+or performance anomalies in multi-service applications based on the analysis of their logs. They
+process the logs collected in normal, failure-free runs of an a pplication to mine, for each service,
+a time-weighted control ﬂow graph modelling its internal ﬂow. In particular, Jia et al. [33] and
+LogSed et al. [34] learn the time-weighted control ﬂow graph for each servi ce, with a similar
+method to that in OASIS [58]: template mining is used to transfor m logs into templates, which
+are then clustered based on events they correspond to, and the lo g clusters are processed to infer
+the sequencing relationships among events. The resulting graph of events is then enriched by
+weighting each arc with the average time passing between the lo gging of the source event and
+
+
+--- Página 4 ---
+
+4 J. Soldani and A. Brogi
+that of the target event. The topology graph and the time-weigh ted control ﬂow graphs constitute
+the baseline model against which to compare newly logged events. This is done by mapping the
+events logged by each service to their corresponding template a nd by checking whether its actual
+behaviour deviates from the expected one. A service suﬀers fr om functional anomalies whenever
+it does not log an event that it should have been logging, or when unexpected logs occur. A service
+instead suﬀers from performance anomalies when it logs an expected event signiﬁcantly later than
+when expected.
+3.2 Distributed Tracing-based Anomaly Detection Techniqu es
+Online anomaly detection is enacted also by instrumenting the targe t applications to feature ad-
+ditional functionalities, with the most common being distribut ed tracing. Distributed tracing is
+indeed at the basis of various techniques for anomaly detection, combined with supervised or
+unsupervised machine learning, 1 or with trace comparison techniques.
+3.2.1 Unsupervised Learning. TraceAnomaly [45] and Nedelkoski et al. [61] collect traces in train-
+ing runs of a multi-service application and use them to train unsu pervised neural networks. They
+then enact online anomaly detection by exploiting the trained neura l networks to process the
+traces generated by the application while it is running in produc tion. In particular, TraceAnomaly
+[45] trains a deep Bayesian neural network with posterior ﬂow [5 9, 71], which enables associating
+monitored traces with a likelihood to be normal, viz., not aﬀect ed by performance anomalies. It
+also stores all seen service call paths, viz., all sequences o f service interactions observed in the
+available traces. TraceAnomaly [45] then enacts online anomaly d etection in two steps. It ﬁrst
+checks whether a newly produced trace contains previously unsee n call paths. If this is the case,
+TraceAnomaly [45] decides whether to consider the unseen call p aths as functional anomalies for
+the application, based on whether they appear in a whitelist m anually ﬁlled by the application op-
+erator to exclude false alarms (e.g., unseen call paths corre sponding to new interactions occurring
+after service upgrades). If there is no functional anomaly, the t race is passed to the deep Bayesian
+neural network, which associates the monitored trace with its l ikelihood to be normal. If the like-
+lihood is below a given threshold, the trace denotes a perform ance anomaly for the application.
+Nedelkoski et al. [61] train a multi-modal long-short term memory neural network [24] mod-
+elling the normal behaviour of a multi-service application, ba sed on the traces collected in failure-
+free runs of the application. The long-short term memory neural ne twork is multi-modal in the
+sense that it considers both the types of events logged in a trace and the response times of appli-
+cation services. It is obtained by combining two single-modal net works, one trained to predict the
+probability distribution of the events following an event in a trace, and the other trained to predict
+the probability distribution of the response times for a serv ice invocation. The trained network
+is then used in online anomaly detection to predict the most prob able events following an event
+and the most probable response times for a service invocation. If the event following another, or
+if the response time of a service are not amongst the predicted one s, the application is considered
+to suﬀer from a functional or performance anomaly, respectively .
+Jin et al. [35] allows detecting performance anomalies in multi-service applications based on
+the oﬄine analysis of the traces collected through distribute d tracing, by also considering the
+performance metrics of application services that can be dire ctly collected from their runtime en-
+vironment (e.g., CPU and memory consumption). Jin et al. [35] ﬁrst enact principal component
+analysis on logged traces to determine the services that may be involved in anomalous interac-
+tions. This is done by deriving a matrix-based representation of the logged traces, by reducing
+1Whilst unsupervised learning algorithms learn patterns directly fro m data, supervised learning algorithms rely on data
+to be labelled, viz., training examples associating given input data with desired output values [57].
+
+
+--- Página 5 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 5
+the obtained matrix to its principal components, and by applying a f unction linearly combining
+such principal components to elicit the services involved in anom alous traces. The performance
+metrics collected for such services are then processed with unsupervised learning algorithms for
+anomaly detection, viz., isolation forest, one-class support vector machine, local outlier factor, or
+3/u1D70E [16]. Such algorithms are used to determine anomalous values f or such metrics, which are used
+to assign an anomaly score to the services involved in anomalous traces. Jin et al. [35] then return
+the list of services aﬀected by performance anomalies, viz., t he services whose anomaly score is
+higher than a given threshold, ranked by anomaly score.
+3.2.2 Supervised Learning. Seer [23], Nedelkoski et al. [60], and Bogatinovski et al. [8] also enact
+a combination of distributed tracing and deep learning, however f ollowing a supervised learn-
+ing approach. They indeed collect traces in training runs of a mult i-service application, labelled
+to distinguish normal runs from those where anomalies are known to have occurred on speciﬁc
+services. The collected traces are used to train neural networ ks, which are then used to enact on-
+line anomaly detection by processing the traces newly generated b y the application. In particular,
+Seer [23] trains a deep neural network consisting of convolutional l ayers followed by long-short
+term memory layers [24]. Input and output neurons of the network co rresponds to application
+services. Input neurons are used to pass the KPIs of each service , viz., latency and outstanding
+requests, logged by the service itself in distributed trace s, and resource consumption, obtained
+by interacting with the nodes where the services are running. Outpu t neurons instead indicate
+which services are aﬀected by performance anomalies. At runtim e, Seer [23] continuously feeds
+the trained deep neural network with the stream of monitored trac es, and the network consumes
+such traces to determine whether some application service is aﬀected by a performance anomaly.
+If this is the case, Seer [23] interacts with the runtime of the no de hosting the anomalous service
+to determine which computing resources are being saturated. Se er [23] then notiﬁes the system
+manager about the resource saturation happening on the node, to a llow the manager to mitigate
+the eﬀects of the detected performance degradation, e.g., by p roviding the node with additional
+computing resources.
+Nedelkoski et al. [60] train two neural networks, viz., a variational autoencoder [39] modelling
+the normal behaviour of the application and a convolutional neura l network [24] recognising the
+type of failure aﬀecting a service when the latter is aﬀected b y a performance anomaly. The varia-
+tional autoencoder is learned from the distributed traces obtained in normal runs of the application,
+so that the autoencoder learns to encode non-anomalous traces and to suitably reconstruct them
+from their encoding. If applied on an anomalous trace, instead, t he autoencoder reconstruct them
+with signiﬁcant errors, hence enabling to detect anomalies. The co nvolutional neural network is
+instead trained on the traces collected in runs of the applicati on where speciﬁc failures were in-
+jected in speciﬁc services, so that the network can recognise w hich failures caused a performance
+anomaly in a service. In online anomaly detection, the trained netwo rks are used in a pipeline.
+The outputs of the autoencoder are passed to a post-processor to exclude false positives, viz., per-
+formance anomalies aﬀecting a service due to temporary reasons ( e.g., overload of a service). If a
+service is considered anomalous by the post-processor as well , the anomalous trace is passed to
+the convolutional network to detect the type of anomaly aﬀecting t he service.
+Bogatinovski et al. [8] work under a diﬀerent assumption if compared with the other anomaly
+detection techniques discussed above, viz., it assumes that the logging of an event in a particular
+position in a trace is conditioned both by those logged earlier and by those appearing afterwards.
+Bogatinovski et al. [8] indeed train a self-supervised encoder-decoder neural netw ork [24] capable
+of predicting the logging of an event in a given “masked” positio n of a trace based on the con-
+text given by its neighbour events. In particular, the trained ne ural network provides a probability
+
+
+--- Página 6 ---
+
+6 J. Soldani and A. Brogi
+distribution of the possible events appearing in any masked pos ition of an input trace, given the
+context of the events appearing before and after the masked event to be predicted. The trained neu-
+ral network is then used to enact anomaly detection over novel tra ces, viz., to obtain a sorted list
+of events that should have been logged in each position of the t race. The lists generated by the net-
+work are then analysed by a post-processor, which considers a t ruly logged event as anomalous if
+it is not amongst the events predicted to appear in the correspond ing position. The post-processor
+then computes an anomaly score for the trace (viz., number of ano malous events divided by trace
+length). If the anomaly score is beyond an user-speciﬁed thresh old, the trace is considered to wit-
+ness a functional anomaly aﬀecting the application.
+Finally, MEPFL [97] provides another technique applying superv ised machine learning to per-
+form online anomaly detection on application instrumented to fea ture distributed tracing. MEPFL
+[97] can recognize functional anomalies by exploiting multiple s upervised learning algorithms,
+viz., k-nearest neighbors [3], random forests [10], and multi-l ayer perceptron [24]. MEPFL [97]
+takes as input a multi-service application and a set of automat ed test cases simulating user re-
+quests to load the application and to produce traces. The trac es must include information on the
+conﬁguration of a service (viz., memory and CPU limits, and volu me availability), as well as on
+the status, resource consumption, and service interactions of it s instances. This information is
+fed to one of the supported supervised learning algorithms, whi ch trains classiﬁers determining
+whether a trace includes anomalies, which services are aﬀecte d by such anomalies, and which
+types of failures caused such services to experience anomalie s. The training of the classiﬁers is
+based on traces collected in training runs of an application, whe re the application is loaded with
+the input test cases, and where the application is run both in nor mal conditions and by injecting
+failures in its services to observe how the traces change when such type of failures aﬀect such
+services.
+3.2.3 Trace Comparison. Trace comparison is another possible technique to enact online anomaly
+detection on multi-service applications instrumented to feat ure distributed tracing. This is the
+technique followed by Meng et al. [54], Wang et al. [88], and Chen et al. [17], which all rely on
+collecting the traces that can possibly occur in a multi-serv ice application and by then checking
+whether newly collected traces are similar to the collected o nes.
+Meng et al. [54] and Wang et al. [88] enable detecting functional anomalies by collecting traces
+while testing an application in a pre-production environment and by building a set of represen-
+tative call trees from collected traces. Such trees model th e service invocation chains that can
+possibly appear in normal conditions, as they have been observe d in the collected traces. Newly
+monitored traces are then reduced to their call trees, whose tree-edit distance from each representa-
+tive call tree is computed with the RTDM algorithm [70]. If th e minimum among all the computed
+distances is higher than a given threshold, the trace is consid ered as anomalous, and the service
+from which tree edits start is identiﬁed as the service suﬀeri ng from a functional anomaly. Meng
+et al. [54] and Wang et al. [88] also enable detecting performance anomalies based on the se rvices’
+response time. The response times in the traces collected in th e testing phase are modelled as a
+matrix, whose elements represent the response time for a servic e in each of the collected traces.
+Principal component analysis [37] is then enacted to reduce the matrix to its principal components,
+which are then used to deﬁne a function determining whether the re sponse time of a service in
+newly monitored traces is anomalous. At the same time, as both Me ng et al. [54] and Wang et al.
+[86] explicitly notice, the computational complexity of the enacted trace comparisons makes them
+better suited to enact oﬄine anomaly detection, as they would be t oo time consuming to perform
+online anomaly detection on medium-/large-scale multi-servi ce applications.
+
+
+--- Página 7 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 7
+Chen et al. [17] instead uses matrix sketching to compare traces and detect anomalies. More
+precisely, Chen et al. [17] adapt an existing matrix sketching algorithm [29] to dete ct response
+time anomalies in services in monitored traces. This is done by m aintaining up-to-date a “sketch”
+of the high-dimensional data corresponding to the historically monitored response times of the
+services forming an application. The sketch is a limited set of orthogonal basis vectors that can
+linearly reconstruct the space containing the non-anomalous respons e times for each service in
+the formerly monitored traces. The response time for a service in a newly monitored trace is
+non-anomalous if it lies within or close enough to the space deﬁned by the sketch vector, given a
+tolerance threshold. If this is the case, the sketch vectors are updated. Otherwise, the corresponding
+service is considered to experience a performance anomaly.
+3.3 Monitoring-based Anomaly Detection Techniques
+Online anomaly detection in multi-service applications can als o be enacted by installing agents to
+monitor KPIs on their services, and by then processing such KPIs to detect anomalies. In this per-
+spective, a basic solution is comparing the KPIs monitored on t he service acting as the application
+frontend against the application’s SLOs: in case of SLO violatio ns, the whole application is consid-
+ered to suﬀer from a performance anomaly. For detecting anomalie s at a ﬁner granularity, viz., go-
+ing from application-level anomalies to service-level anomali es, the most common technique is to
+exploit unsupervised or supervised machine learning algorithms to process monitored KPIs and de-
+tect whether any anomaly is occurring in any application service . Another possibility is to exploit
+self-adaptive heartbeat protocols to detect anomalous serv ices, rather than processing their KPIs.
+We hereafter discuss all such techniques by starting from those based on unsupervised/supervised
+learning, which are then followed by those based on SLO checks a nd heartbeating.
+3.3.1 Unsupervised Learning. Online anomaly detection can be enacted by exploiting unsuper-
+vised learning algorithms to process the KPIs monitored on appl ication services in failure-free
+runs of the application and learn a baseline modelling of their be haviour. The baseline model is
+then used online to detect whether the newly monitored KPIs on a se rvice diverge from the base-
+line model, hence indicating that the service suﬀers from some anomaly. This technique is adopted
+by Gulenko et al. [27], MicroRCA [91], Wu et al. [90], LOUD [51], and DLA [75], which train the
+baseline model by considering the KPIs monitored in normal runs of the application, viz., assuming
+that no anomaly occurred in such runs.
+Gulenko et al. [27] and LOUD [51] are “KPI-agnostic”, meaning that they can work on any set of
+KPIs for the services forming an application, monitored with pr obes installed in the hosts where
+the application services are run. In particular, Gulenko et al. [27] enable detecting performance
+anomalies in multi-service applications by building diﬀerent baseline models for diﬀerent services.
+The KPIs monitored on a service at a given time are modelled as avector, and the BIRCH [94] online
+clustering algorithm is used in an initial training phase to clus ter the vectors corresponding to the
+monitored KPIs. At the end of the training phase, the centroids and c entroid radii of the obtained
+clusters determine the baseline subspaces where the vectors o f monitored KPIs should pertain to
+be classiﬁed as “normal”. This enables the online processing of new ly monitored KPIs for each
+service, by simply checking whether the corresponding vector f alls within any of the baseline
+subspaces, viz., whether there exists a cluster whose centro id is less distant from the vector of
+monitored KPIs than the corresponding centroid radius. If this i s not the case, the corresponding
+service is considered as aﬀected by a performance anomaly.
+LOUD [51] instead trains a baseline model for the whole applicat ion by pairing each monitored
+KPI with the corresponding service. The KPIs monitored in the oﬄ ine runs of the application are
+passed to the IBM ITOA-PI [21] to build a KPI baseline model and a causality graph. The baseline
+
+
+--- Página 8 ---
+
+8 J. Soldani and A. Brogi
+model provides information about the average values and the ac ceptable variations over time for
+a KPI. Each node in the causality graph correspond to a service’ s KPI, and the edges indicate
+the causal relationships among KPIs, with weights indicating th e probability to which changes
+in the source KPI can cause changes in the target KPI (computed with the Granger causality test
+[4]). During the online phase, LOUD [51] again exploits the IBM I TOA-PI to detect performance
+anomalies: a KPI and the corresponding service are reported as ano malous if the monitored value
+for such KPI is outside of the acceptable variations coded in t he baseline model, or if the causal
+relationships represented in the causality graph are not respe cted (e.g., when a KPI signiﬁcantly
+changed its value, but those that should have changed as well re mained unchanged).
+Diﬀerently from the above discussed, “KPI-agnostic” techniqu es [27, 51], MicroRCA [91], Wu
+et al. [90], and DLA [75] focus on given KPIs. MicroRCA [91] and Wu et al. [90] consider the
+response time and resource consumption of application service s, which they monitor by requir-
+ing the Kubernetes (k8s) deployment of multi-service applicat ions to be instrumented as service
+meshes featuring Istio [31] and Prometheus [68]. The latter ar e used to collect KPIs from the appli-
+cation services. MicroRCA [91] and Wu et al. [90] then follow an unsupervised learning approach
+similar to that proposed by Gulenko et al. [27]. The KPIs monitored on each service are modelled
+as a vector, and the BIRCH algorithm [94] is used to cluster the vectors corresponding to KPIs
+monitored in normal runs of the application, viz., assuming that no anomaly occurred in such
+runs. The obtained clusters determine the baseline subspaces where the vectors of monitored KPIs
+should pertain to be classiﬁed as “normal”. This enables the onl ine processing of newly monitored
+KPIs for each service, by simply checking whether the corresponding vector falls within any of the
+baseline subspaces. If this is not the case, the service is consi dered as aﬀected by a performance
+anomaly.
+DLA [75] instead focuses on the response time of each applicati on service, whilst also consid-
+ering its possible ﬂuctuations due to increase/decrease of end u sers’ transactions. It also focuses
+on containerised multi-service applications, whose deployme nt in k8s is expected to be provided
+by the application operator. DLA [75] installs a monitoring age nt in the VMs used to deploy the
+application. The agents collect the response time of the containerised services running in each VM,
+by associating each monitored response time with a timestamp and with the corresponding user
+transaction. This information is used to learn whether/how the response time varies based on the
+number of user transactions occurring simultaneously, based on t he Spearman’s rank correlation
+coeﬃcient [78]. The obtained correlation is then used to check whether a variation in a newly
+monitored response time corresponds to an expected ﬂuctuation due to an increase/decrease of
+users’ transactions, or whether it actually denotes a performa nce anomaly aﬀecting a service.
+The above discussed techniques train a baseline model of the ap plication behaviour in an of-
+ﬂine learning step, and then employ the trained model to detect anom alies while the application
+is running. This technique works under the assumption that the cond itions under which an ap-
+plication is run do not change over time (e.g., no new application is deployed on the same VMs)
+or that what monitored during the training phase is enough to model all possible situations for
+the application [92]. CloudRanger [87] tackles the problem f rom a diﬀerent perspective, with the
+ultimate goal of continuously adapting the anomaly detection sy stem to follow the evolution of
+the application and of the context where it runs. CloudRanger [87] indeed enacts continuous learn-
+ing on the frontend service of an application, to learn which is it s “expected” response times in
+the current conditions, viz., based on the monitored response tim e, load, and throughput. This is
+done with the initial, oﬄine training of a baseline model on histori cally monitored data for the
+application frontend. When the application is running, CloudRang er [87] applies polynomial re-
+gression to monitored KPIs to update the baseline model to reﬂect the application behaviour in the
+dynamically changing runtime conditions. Online anomaly detection i s then enacted by checking
+
+
+--- Página 9 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 9
+whether the response time of the application frontend is signiﬁc antly diﬀerent from the expected
+one, viz., if the diﬀerence between the expected and monitored re sponse times is higher than a
+given threshold.
+Finally, Hora [66, 67] tackles the problem of online anomaly detection from yet another perspec-
+tive, diﬀerent from all those discussed above. It indeed combi nes architectural models with statis-
+tical analysis techniques to preemptively determine the occur rence of performance anomalies in a
+multi-service application. Hora exploits SLAstic [85] to au tomatically extract a representation of
+the architectural entities in a multi-service application ( viz., application services and nodes used
+to host them) and the degree to which a component depends on another . This information is used
+to create Bayesian networks [59] modelling the possible propa gation of performance anomalies
+among the services forming an application. The online anomaly dete ction is then enacted by asso-
+ciating each application service with a detector, which monit ors given KPIs for such service, and
+which analyses such monitored metrics to detect whether the cu rrently monitored KPIs denote a
+performance anomaly. Since monitored metrics are time series da ta, detectors exploit autoregres-
+sive integrated moving average [79] to determine whether perfo rmance anomalies aﬀect moni-
+tored services. Whenever a performance anomaly is detected on a service, Hora [66, 67] enacts
+Bayesian inference [59] to determine whether the anomaly propag ates to other services. It then
+returns the set of application services most probably being aﬀ ected by a performance anomaly.
+3.3.2 Supervised Learning. ADS [22] and PreMiSE [52] also enact online anomaly detection by
+training a baseline model on monitored KPIs. They however enact su pervised learning (rather
+than unsupervised learning), by also injecting speciﬁc failures in speciﬁc services during the train-
+ing phase. They indeed label monitored KPIs to denote whether the y correspond to normal runs
+or to runs where speciﬁc failures were injected on speciﬁc serv ices. The monitoring is enacted by
+installing monitoring agents in the VMs used to deploy an applicat ion, even if the two techniques
+consider diﬀerent types of application deployments and KPIs. As a result, ADS [22] and PreMiSE
+[52] can model both the normal behaviour of the application se rvices and their anomalous be-
+haviour when failures similar to those injected occur.
+ADS [22] enables detecting performance anomalies in containerise d multi-service applications,
+given their k8s deployment and modules for injecting failures in their services. ADS [22] considers
+a predeﬁned set of KPIs for each containerised application service, viz., CPU, memory, and network
+consumption. In the training phase, the application is loaded wi th a workload generator, which is
+provided by the application operator to simulate end-user requests. Multiple runs of the application
+are simulated, both in failure-free conditions and by exploiting the fault injection modules to inject
+failures in the application services. The monitored KPIs are labelled as pertaining to “normal” or
+“anomalous” runs of the application, in such a way that it can be processed to train a classiﬁer with
+a supervised machine learning algorithm (viz., nearest neighbou r [3], random forest [10], naïve
+Bayes [36], or support vector machines [76]), assuming that no m ore than one anomaly occurs at
+the same time. The trained classiﬁer provides the baseline model for normal/anomalous behaviour
+of the application, and it is used for classifying application s ervices as experiencing some known
+performance anomaly based on their newly monitored KPIs.
+PreMiSE [52] trains a baseline model for detecting anomalies in m ulti-service applications, as-
+suming that each service runs in a diﬀerent VM. Monitored KPIs are treated as time series: in an
+intial, oﬄine learning phase, PreMiSE [52] trains a baseline model ling of the normal, failure-free
+execution of the application services. The baseline model ca ptures temporal relationships in the
+time series data corresponding to monitored KPIs to model trends and seasonalities, and it applies
+Granger causality tests [4] to determine whether the correlat ion among two KPIs is such that one
+can predict the evolution of the other. PreMiSE [52] also tra ins a signature model representing the
+
+
+--- Página 10 ---
+
+10 J. Soldani and A. Brogi
+anomalous behaviour of the application in presence of failure s. This is done by injecting prede-
+ﬁned failures (viz., packet loss/corruption, increased network latency, memory leak, and CPU hog)
+in the VMs running the application services and by monitoring the corresponding changes in KPIs.
+The monitored KPIs are then used to train a classiﬁer for detecting the occurrence of the anomalies
+corresponding to the injected failures, with one out of six suppo rted supervised machine learning
+algorithms. The trained baseline model is then compared agains t newly monitored KPIs to enact
+online anomaly detection. Once an anomaly is detected, the signatur e model is used to classify the
+application service suﬀering from the detected anomaly and the failure it is suﬀering from.
+3.3.3 SLO Check. CauseInfer [18, 19] and Microscope [25, 42] enact online anomaly de tection
+in multi-service applications by monitoring KPIs of the applic ation frontend and comparing such
+KPIs with the SLOs of the application. In particular, CauseInfer [18, 19] exploits a monitoring agent
+to continuously monitor the response time of the service acting as frontend for an application.
+Microscope [25, 42] instead relies on the k8s deployment of an a pplication to include monitoring
+agents (like Prometheus [68]), throughout which applicatio n services expose their response time.
+CauseInfer [18, 19] and Microscope [42] and then compare the KPI s monitored on the frontend
+of an application with that declared in the SLOs of the applic ation. Whenever the performance of
+the application frontend violates the application SLOs, CauseInfer [18, 19] and Microscope [25, 42]
+consider the whole application as aﬀected by a performance anom aly.
+A similar technique is adopted by /u1D716-diagnosis [77], which also monitors SLOs on the frontend
+service of an application to enact online performance anomaly detection. /u1D716-diagnosis [77] however
+focuses on the tail latency of the application frontend, determined in small time windows (e.g., one
+minute or one second), rather than on bigger ones as typically done . Given the k8s deployment
+of the target application, the /u1D716-diagnosis system [77] enacts online anomaly detection as follow s:
+it partitions the stream of data into small-sized windows, it co mputes the tail latency for each
+window, and it then compares the tail latency with the threshold declared in the application SLOs.
+If the tail latency for a time window is higher than the given thr eshold, the whole application is
+considered to suﬀer from a performance anomaly in such a time wind ow.
+3.3.4 Heartbeating. A diﬀerent, monitoring-based technique to detect anomalous services in multi-
+service applications is heartbeating. The latter requires ins talling a monitorer sending heartbeat
+messages to the application services, which must reply to such messages within a given timeframe
+to be considered as fully working. M-MFSA-HDA [93] adopts this technique, by periodically send-
+ing heartbeat messages to the services forming an application. If any of such services does not
+reply within a given timeframe, it is considered to suﬀer from a functional anomaly. In addition, to
+keep a suitable trade-oﬀ between the impact of the heartbeatprotocol on application performances
+and the failure detection performances of the heartbeat detection system itself, M-MFSA-HDA [93]
+self-adaptively changes the heartbeat rate by also monitoring the CPU consumption of the nodes
+hosting application services, the network load, and the applic ation workload.
+3.4 Discussion
+Table 1 recaps the surveyed anomaly detection techniques by di stinguishing their classes, viz.,
+whether they are log-based, distributed tracing-based, or m onitoring-based, as well as the method
+they apply to enact anomaly detection. The table also classiﬁes the surveyed techniques based on
+whether they can detect functional or performance anomalies, and on the “granularity” of detected
+anomalies, viz., whether they just state that an applicationis suﬀering from an anomaly, or whether
+they distinguish which of its services are suﬀering from anomal ies. Finally, the table provides
+insights on the artifacts that must be provided to the surveye d anomaly detection techniques, as
+input needed to actually enact anomaly detection.
+
+
+--- Página 11 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 11
+Table 1. Classification of anomaly detection techniques, ba sed on their class (viz., L for log-based techniques,
+DT for distributed tracing-based techniques, M for monitori ng-based techniques), the applied method, the
+type (viz., F for functional anomalies, P for performance anomal ies) and granularity of detected anomalies
+(viz., A for application-level anomalies, S service-level anomalies), and the input they need to run.
+Anomaly
+Reference Class Method Type Gran. Needed Input
+OASIS [58] L unsupervised learning F A previous and runtime logs
+Jia et al. [33] L unsupervised learning F, P S previous and runtime logs
+LogSed [34] L unsupervised learning F, P S previous and runtime logs
+TraceAnomaly [45] DT unsupervised learning F, P A previous and runtime traces
+Nedelkoski et al. [61] DT unsupervised learning F, P A previous and runtime traces
+Jin et al. [35] DT unsupervised learning P S previous and runtime traces
+Seer [23] DT supervised learning P S previous and runtime traces
+Nedelkoski et al. [60] DT supervised learning P S previous and runtime traces
+Bogatinovski et al. [8] DT supervised learning P A previous and runtime traces
+MEPFL [97] DT supervised learning F S app deployment, test cases
+Meng et al. [54] DT trace comparison F, P S previous and runtime traces
+Wang et al. [88] DT trace comparison F, P S previous and runtime traces
+Chen et al. [17] DT trace comparison P S previous and runtime traces
+Gulenko et al. [27] M unsupervised learning P S app deployment, workload generator
+LOUD [51] M unsupervised learning P S app deployment, workload generator
+MicroRCA [91] M unsupervised learning P S k8s app deployment, workload generator
+Wu et al. [90] M unsupervised learning P S k8s app deployment, workload generator
+DLA [75] M unsupervised learning P S k8s app deployment
+CloudRanger [87] M unsupervised learning P A app deployment, prev. monitored KPIs
+Hora [66, 67] M unsupervised learning P S app deployment
+ADS [22] M supervised learning P S k8s app deployment, workload generator, failure injectors
+PreMiSE [52] M supervised learning F, P S app deployment, workload generator
+CauseInfer [18, 19] M SLO check P A app deployment, SLOs
+MicroScope [25, 42] M SLO check P A k8s app deployment, SLOs
+/u1D716-diagnosis [77] M SLO check P A k8s app deployment, SLOs
+M-MFSA- HDA [93] M heartbeating F S app deployment
+Taking Table 1 as a reference, we hereafter summarise the surve yed anomaly detection tech-
+niques (Section 3.4.1). We also discuss them under three diﬀer ent perspectives, viz., ﬁnding a suit-
+able compromise between type/granularity of detected anomal ies and setup costs (Section 3.4.2),
+their accuracy, especially in the case of dynamically changing applications (Section 3.4.3), and the
+need for explainability and countermeasures for detected anomal ies (Section 3.4.4).
+3.4.1 Summary. All the surveyed techniques (but for those based on SLO checks[18, 19, 25, 42, 77]
+or on heartbeating [93]) rely on processing data collected in training runs of the target applications.
+The idea is to use the logs, traces, or KPIs collected in traini ng runs of the application as a base-
+line against which to compare newly produced logs or traces, or ne wly monitored KPIs. Machine
+learning is the most used approach to train baseline models of th e application behaviour: the logs,
+traces, or KPIs collected during training runs of the applicatio n are indeed used to train baseline
+models with unsupervised learning algorithms [27, 33–35, 45, 5 1, 58, 61, 66, 67, 75, 87, 90, 91], or
+with supervised learning algorithms if such information is als o labelled with the failures that have
+happened or were injected on services during the training runs [8, 2 2, 23, 52, 60, 97]. The trained
+baseline models are typically clusters deﬁning the space where newly monitored KPIs should per-
+tain to not be considered anomalous, or classiﬁers or deep neural networks to be fed with newly
+monitored KPIs, logs, or traces to detect whether they denote a nomalies.
+An alternative approach to machine learning is trace comparison, which is enacted by Chen et
+al. [17], Meng et al. [54], and Wang et al. [88], all based on instrumenting applications to feature
+distributed tracing. The idea here is to store the traces that can possibly occur in an application,
+and then to check whether newly generated traces are similar enou gh to the stored ones. This
+approach however results to be quite time consuming, indeed bri nging two out of the three tech-
+niques enacting trace comparison to be suited only for oﬄine anomal y detection. Only Chen et al.
+[17] achieves time performances good enough to enact online anomal y detection on large-scale
+
+
+--- Página 12 ---
+
+12 J. Soldani and A. Brogi
+applications, whereas Meng et al. [54] and Wang et al. [88] explicitly state that their techniques
+are too time consuming to be used online on medium-/large-scale a pplications.
+3.4.2 Type and Granularity of Detected Anomalies vs. Setup C osts. The surveyed techniques achieve
+a diﬀerent granularity in anomaly detection by applying diﬀerent methods and requiring diﬀerent
+artifacts (Table 1). Independently from the required instrument ation and from whether they ap-
+ply machine learning or trace comparison, the techniques compari ng newly collected KPIs, logs,
+or traces against a baseline turn out to be much ﬁner in the granula rity of detected anomalies,
+if compared with techniques enacting SLO checks. Indeed, whilst monitoring SLOs on the fron-
+tend of an application allows to state that the whole applicat ion is suﬀering from a performance
+anomaly, the techniques based on machine learning or trace compar ison often allow to detect
+functional or performance anomalies at service-level. They inde ed typically indicate which of its
+services are suﬀering from functional or performance anomalies, whilst also providing informa-
+tion on which are the KPIs monitored on a service, the events it logged, or the portion of a trace due
+to which a service is considered anomalous. In the case of super vised learning-based techniques
+[8, 22, 23, 52, 60, 97], they also indicate which failures may p ossibly correspond to the symptoms
+denoted by the detected anomalies. All such information is prec ious for application operators as
+it eases further investigating on detected anomalies, e.g., to check whether they correspond to
+services truly failing and to determine why they have failed [11 ].
+This comes at the price of requiring to execute training runs of mu lti-service applications to
+collect logs, traces, or KPIs to train the baseline models aga inst which to compare those produced
+at runtime. In the case of supervised learning-based techniques, it is also required to either provide
+what needed to automatically inject failures or to label the co llected data to distinguish whether
+it corresponds to normal runs or to runs where speciﬁc failures oc curred on speciﬁc services.
+Then, log-based techniques does not require any application instrumentation, as they directly work
+on the event logs produced by the application services during t he training phase and at runtime
+[33, 34, 58]. Distributed tracing-based techniques instead as sume applications to be instrumented
+to feature distributed tracing [72], so as to automatically c ollect the traces of events produced by
+their services. In this case, the traces used to train the bas eline models are obtained twofold, viz.,
+either only with failure-free runs of an application [8, 35, 45, 61] or by also considering runs where
+speciﬁc failures occurred on speciﬁc services [23, 60, 97].
+Monitoring-based techniques work with another diﬀerent setup: t hey require deploying moni-
+toring agents together with the application services, and they directly work with the application
+services themselves (rather than processing their logs or th e traces they produce). Whilst this is
+the only need for SLO check-based techiniques [18, 19, 77] and for DLA [75], monitoring-based
+techniques typically require additional artifacts to generate a baseline modelling of the KPIs moni-
+tored on the application. They indeed either require KPIs alre ady monitored in former production
+runs of the application [87], or workload generators to simula te the traﬃc that will then be gen-
+erated by end users [22, 27, 52, 90, 91]. ADS [22] also requires application operators to provide
+failure injection modules to inject speciﬁc failures in speci ﬁc services during the training of the
+baseline model. In addition, some of the monitoring-based techni ques focus on speciﬁc setups for
+the deployment of an application, e.g., requiring their k8s dep loyment [25, 42, 75, 77, 90, 91] or
+assuming their VM-based deployment to be such that each servic e is deployed in a separate VM
+[52].
+In summary, not all discussed techniques are suitable to be use d on existing applications as
+they are. They may require to instrument multi-service applic ations, to adapt their deployment
+to work with a given technique, or to provide additional artifa cts to conﬁgure a technique to
+enact anomaly detection on an application. Hence, whilst some te chniques are known to detect
+
+
+--- Página 13 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 13
+functional/performance anomalies at a ﬁner granularity, this may not be enough to justify the cost
+for setting them up to work with a given application, viz., to su itably instrument the application
+or its deployment, or to provide the needed artifacts. In some o ther cases, an application may
+already natively provide what is needed to apply it a given anoma ly detection techniques, e.g.,
+event logging or distributed tracing. The choice of which techni que to use for enacting anomaly
+detection on a given application hence consists of ﬁnding a suita ble trade-oﬀ between the desired
+granularity/type of detected anomalies and the cost for setting up such technique to work with
+the given application. We believe that the classiﬁcation pro vided in this paper can provide a ﬁrst
+support for application operators needing to take such a choic e.
+3.4.3 Accuracy of Anomaly Detection. The surveyed techniques (but for those based on SLO checks
+or heartbeating) share a common assumption, viz., that, at runtime, the application and its services
+behave similarly to the training runs. In other words, they assu me that applications will feature
+similar performances, log similar events, or perform similar interactions in a similar order. This
+is however not always the case, since the actual behaviour of mu lti-service applications also de-
+pends on the conditions under which they are executed, which ofte n dynamically changes [81].
+For instance, if hosted on the same virtual environments but with d iﬀerent sets of co-hosted appli-
+cations, multi-service applications may suﬀer from diﬀerent c ontentions on computing resources
+and hence feature diﬀerent performances [53]. Similar considera tions derive from the workload
+generated by end-users, which often varies with seasonalities [52]. In addition, multi-service appli-
+cations can be highly dynamic in their nature, especially if bas ed on microservices: new services
+can be included to feature new functionalities, or existing servi ces can be replaced or removed as
+becoming outdated [81]. As a result, all techniques assuming th at multi-service applications keep
+running under the same conditions as in training runs may lower their accuracy if the running con-
+ditions of an application change, as they may end up with detecting false positives or with suﬀering
+from false negatives. They may indeed detect functional or perfo rmance anomalies in a running
+application, even if these are not anomalous changes, but rather correspond to the “new normal
+behaviour” in the new conditions under which an application runs. They may instead consider the
+actual behaviour of an application as normal, even if such beh aviour may denote anomalies in the
+latest running conditions of an application.
+The problem of false positives and false negatives is not to be und erestimated. Anomaly detec-
+tion is indeed enacted as anomalies are possible symptoms of fai lures. A detected anomaly on a
+service hence provides a warning on the fact that such service ca n have possibly failed, and it
+may also be used to determine the type of failure aﬀecting such s ervice. A false positive, viz., a de-
+tected anomaly that is actually not an anomaly, would result the application operator in spending
+resources and eﬀorts on application services that could have possibly failed, e.g., to recover them
+or to understand why they have failed, even if this was not the cas e. Even worse is the case of
+false negatives: if some anomalies would not be detected, the sy mptoms of some failures may not
+get detected, which in turn means that the application operat or would not be warned in case such
+failures actually occur in a multi-service application.
+To mitigate this issue, the baseline used to detect anomalies should be kept up to date by adapting
+it to the varying conditions under which a multi-service application runs. A subset of the surveyed
+techniques explicitly recognise this problem, e.g., PreMiSE [52] prescribes to use a huge amount
+of training data to include as many evolutions of the application a s possible, therein including
+seasonalities of workloads, to mitigate the eﬀects of the “tr aining problem” as much as possible.
+Some of the surveyed techniques also propose solutions to address the training problem by keeping
+the baseline model up to date. For instance, DLA [75], Seer [23],and Wang et al. [88], among others,
+propose to periodically re-train the baseline model by considering newly collected data as training
+
+
+--- Página 14 ---
+
+14 J. Soldani and A. Brogi
+data. They also observe that the re-training period should be t ailored as a trade-oﬀ between the
+eﬀectiveness of the trained models and the computational eﬀort ne eded to re-train the model, as
+re-training is typically resource and time consuming. CloudRanger [87] instead keeps the baseline
+continuously updated by enacting continuous learning on the service s forming an application.
+Among trace comparison-based techniques, Chen et al. [17] actually try to address the issue with
+false positives by exploiting matrix sketching to keep track o f the entire prior for each service.
+They hence compare newly collected information with all what ha s been observed formerly, both
+during the oﬄine reference runs and while the application was running in production.
+In the case of supervised learning-based techniques [8, 22, 23, 52, 60, 97], the false positives and
+false negatives possibly caused by the training problem impact not only on anomaly detection, but
+also on the identiﬁcation of the failure corresponding to a dete cted anomaly. Failure identiﬁcation
+is indeed based on the correlation of symptoms, assuming that t he same failure happening on the
+same service would result in a similar set of symptoms. Again, the varying conditions under which
+an application runs, as well as the fact that the service formi ng an application may dynamically
+change themselves, may result in the symptoms observed on a se rvice to change over time. The
+failures that can possibly aﬀect a service may also change ove r time, hence requiring to adapt the
+supervised learning-based techniques not only to the varying condi tions under which an applica-
+tion runs, but also to the varying sets of possible failures for a service. To tackle this issue, Seer
+[23] re-trains the baseline modelling of the application by als o considering the failures that were
+observed on the application services while they were running in production. Seer [23] is actually
+the only technique dealing with the training problem among those ena cting supervised learning.
+This is mainly because Seer [23] is designed to be periodically trained on the data monitored while
+an application is running in production, whereas the other super vised learning-based techniques
+rely on predeﬁned failures being artiﬁcially injected during th e training runs.
+The above however only constitute mitigation actions, viz., ac tions allowing to mitigate the
+false positives/negatives due to the training problem. False p ositives/negatives are indeed a price
+to pay when detecting anomalies by comparing the runtime behavio ur of an application with a
+baseline modelling of its normal, failure-free behaviour. A quantitative comparison of the accuracy
+of the diﬀerent techniques on given applications in given contex ts would further help application
+operators in this direction, and it will complement the informat ion in this survey in supporting
+application in choosing the anomaly detection techniques best suited to their needs. Such a quan-
+titative comparison is however outside of the scope of this s urvey and a direction for future work.
+3.4.4 Explainability and Countermeasures. The problem of false positives/negatives is also moti-
+vated by a currently open challenge in the ﬁeld of anomaly detect ion for multi-service applica-
+tions, viz., “explainability”. This is tightly coupled with t he problem of explainable AI [26], given
+that anomaly detection is mainly enacted with machine learning-ba sed techniques. If giving ex-
+planations for answers given by learned models is generally impor tant, it is even more important
+in online anomaly detection. Explanations would indeed allow appli cation operators to directly
+exclude false positives, or to exploit such explanations, e.g ., to investigate the root causes for the
+corresponding failures, as well as to design countermeasures a voiding such failures to happen
+again [11]. Root cause analysis techniques do exist and —as we sh ow in Section 4— they still suﬀer
+from the training problem potentially causing false positives or false negatives, as well as from the
+need for explainability.
+Another interesting research direction would be to take advantage of the information processed
+to detect anomalies to enact countermeasures to isolate (the fa ilures causing) detected anomalies,
+e.g., by proactively activating circuit breakers/bulkheads [72] to avoid that a service anomaly prop-
+agates to other services. A ﬁrst attempt in this direction is made by Seer [23], which notiﬁes the
+
+
+--- Página 15 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 15
+system manager about the anomaly detected on a service and the fa ilure that can have possibly
+caused it, e.g., CPU hog or memory leak. With such information, Seer [23] envisions the system
+manager to be able to enact policies mitigating the eﬀects of thefailure causing a detected anomaly,
+e.g., by providing the node hosting an anomalous service with add itional computing resources.
+4 ROOT CAUSE ANALYSIS
+We hereafter survey the existing techniques for determining the possible root causes for anom-
+alies observed in multi-service applications. Similarly to Section 3, we ﬁrst present the class of
+techniques enacting root cause analysis by directly processing t he logs produced by application
+services (Section 4.1). We then present the root cause analysi s techniques requiring multi-service
+applications to feature distributed tracing (Section 4.2) or to install agents to monitor their services
+(Section 4.3). We ﬁnally discuss the surveyed root cause analy sis techniques, with the support of
+a recapping table (Table 2) and by also highlighting some open ch allenges in root cause analysis
+(Section 4.4).
+4.1 Log-based Root Cause Analysis Techniques
+Root cause analysis can be enacted by only considering the logs nati vely produced by the services
+forming an application (and without requiring further instrume ntation like distributed tracing or
+monitoring agents). This is done by processing the application lo gs to derive a “causality graph”,
+whose vertices model application services, and whose direct ed arcs model that an anomaly in the
+source service may possibly cause an anomaly in the target ser vice. The causality graph is then
+visited to determine a possible root cause for an anomaly obser ved on a multi-service application.
+4.1.1 Causality Graph-based Analysis. Aggarwal et al. [1] allow to determine the root causes for
+functional anomalies observed on the frontend of a multi-service application, viz., frontend errors
+that users face when the application fails. Aggarwal et al. [1] consider the subset of application
+services including the frontend and the services that logged erro r events. They model the logs of
+considered services as multivariate time series, and they com pute Granger causality tests [4] on
+such time series to determine causal dependencies among the erro rs logged by the correspond-
+ing services. The obtained cause-eﬀect relations are used to re ﬁne the topology speciﬁed in an
+input application speciﬁcation, so as to derive a causality gr aph, viz., a graph whose nodes model
+application services, and where an arc from a service to anothe r that the errors logged by the
+source service can have caused those logged by the target ser vice. The services that, according to
+the causality graph, can have caused directly or indirectly t he error observed on the application
+frontend are considered as the possible root causes for the corresponding faults. The candidate ser-
+vices are scored by visiting the causality graph with the rando m walk-based algorithm proposed
+by MonitorRank [38] (which we present in Section 4.2.3). Aggarw al et al. [1] then return the high-
+est scored candidate, which is considered the most probable root cause for the observed functional
+anomaly.
+4.2 Distributed Tracing-based Root Cause Analysis Techniq ues
+The information available in distributed traces can be exploited to support application operators in
+determining the possible root causes for anomalies observed in their applications. In this perspec-
+tive, the most basic technique consists of providing a systematic methodology to visually compare
+traces, so that application operators can manually determine what went wrong in the “anomalous
+traces”, viz., the traces corresponding to observed anomalies .
+To automate the root cause analysis, the alternatives are twof old. An alternative is the directly
+analysing traces to detect which services experienced anomalie s, which may have possibly caused
+
+
+--- Página 16 ---
+
+16 J. Soldani and A. Brogi
+the observed anomalies. The other possibility is to automati cally determine the topology of an ap-
+plication (viz., a directed graph whose vertices model the a pplication services and whose directed
+arcs model the service interactions) from the available trace s, and to use such topology to drive
+the analysis for determining the possible root causes for anomal ies observed on an application.
+4.2.1 Visualization-based Analysis. Zhou et al. [96] and GMTA [28] allow application operators to
+manually determine the possible root causes for application-level anomalies, based on a trace com-
+parison methodology to be enacted with the support of a trace v isualisation tool. Zhou et al. [96]
+propose to use ShiViz [7] to visualise the traces produced by a multi-service application as inter-
+active time-space diagrams. This allows to determine the roo t causes for the traces corresponding
+to some anomaly observed in the application frontend by means of p airwise comparison of traces.
+The idea is that the root causes for an anomalous trace are conta ined in a portion of such trace
+that is diﬀerent from what contained in a successful trace for th e same task, whilst shared with
+other anomalous traces. Zhou et al. [96] hence propose to consider the traces corresponding to the
+observed anomaly and a set of reference, successful traces for t he same set of tasks. They then pro-
+pose to compare a successful trace and an anomalous trace corre sponding to the same task. This
+allows obtaining a set of so-called “diﬀ ranges”, each of which corresponds to multiple consecutive
+events that are diﬀerent between the two traces. Zhou et al. [96] propose to repeat this process for
+any pair of successful and anomalous traces for the same task, by always restricting the set of “diﬀ
+ranges” to those that are shared among all analysed traces. The “ diﬀ ranges” obtained at the end
+of the process are identiﬁed as the possible root causes for th e observed anomaly.
+GMTA [28] provides a framework to collect, process, and visua lise traces, which can be used
+to determine the root causes for functional anomalies observed o n a multi-service application.
+GMTA [28] collects the traces produced by the application se rvices, and it automatically process
+them to determine interaction “paths” among services. A path is an abstraction for traces, which
+only models the service interactions in a trace and their order with a tree-like structure. GMTA [28]
+also groups paths based on their corresponding “business ﬂow”,deﬁned by application operators to
+indicate which operations could be invoked to perform a task and in which order. GMTA [28] then
+allows to manually enact root cause analysis by visually compar ing the paths corresponding to
+traces of successful executions of a given business ﬂow with th at corresponding to the anomalous
+trace where the functional anomaly was observed. This allows to determine whether the paths
+diverge and, if this is the case, which events possibly caused t he paths to diverge. In addition, if
+the anomalous traces include error events, GMTA [28] visually d isplays such errors together with
+the corresponding error propagation chains. This further allo ws to determine the services that
+ﬁrst logged error events in the anomalous trace, hence possibly causing the observed anomaly.
+Both Zhou et al. [96] and GMTA [28] allow to determine the root causes for anomalies observed
+on the frontend of an application, viz., the events that caused th e trace to behave anomalously,
+and their corresponding services. They also highlight that by l ooking at the root cause events,
+or by inspecting the events logged by the corresponding services c lose in time to such events,
+application operators can determine the reasons for such serv ices to cause the observed anomaly,
+viz., whether they failed internally, because of some unexpect ed answer from the services they
+invoked, or because of environmental reasons (e.g., lack of avail able computing resources).
+4.2.2 Direct Analysis. CloudDiag [56] and TraceAnomaly [45] determine the root causes of anom-
+alies observed on the frontend of an application by directly ana lysing the response times in the
+service interactions involved in collected traces. Their aim i s determining other anomalies that
+may have possibly caused the observed one. CloudDiag [56] and T raceAnomaly [45] however ap-
+ply two diﬀerent methods for analysing such response times.
+
+
+--- Página 17 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 17
+CloudDiag [56] allows application operators to manually tri gger the root cause analysis when
+a performance anomaly is observed on the application frontend. I t then processes collected traces
+to determine “anomalous groups”, viz., groups of traces shari ng the same service call tree and
+where the coeﬃcient of variation [73] of response times in serv ice interactions is above a given
+threshold. Anomalous groups are processed to identify the ser vices that most contributed to the
+anomaly, based on Robust Principal Component Analysis (RPCA). Wh en a matrix is corrupted by
+gross sparse errors, RPCA can extract the columns where the er rors appear [13]. CloudDiag [56]
+represents the traces in a category as a matrix, and it exploitsRPCA to determine the error columns
+corresponding to services with anomalous response times. Such s ervices constitute the possible
+root causes for the observed anomaly, which are returned by CloudDiag [56]. Root causing services
+are ranked based on the number of times they appeared as anomalou s in anomalous categories:
+the larger the number of times is, the more possible is that a se rvice caused the observed anomaly.
+TraceAnomaly [45] instead determines the possible root causes for the functional and perfor-
+mance anomalies it detects while a multi-service application is running. As discussed in Sec-
+tion 3.2.1, functional anomalies are detected when previously unseen call paths occur in a trace.
+The root causes for functional anomalies hence obviously coincid es with the services starting
+the ﬁrst interaction of the previously unseen call paths. Perf ormance anomalies are instead de-
+tected by means of a deep Bayesian neural network, which classiﬁ es newly produced traces as
+normal/anomalous, without providing insights on the services w hich caused a trace to get clas-
+siﬁed as anomalous. TraceAnomaly [45] hence enacts a root cause a nalysis by correlating the
+response times of service interactions in the anomalous trace wi th the average response times in
+normal conditions: each service interaction whose response time signiﬁcantly deviates from the
+average response time is considered as anomalous. This resultsin one or more sequences of anoma-
+lous service interactions. The root causes for the detected performance anomaly are extracted from
+such anomalous service interactions sequences, by picking the la st invoked services as possible
+root causes.
+4.2.3 Topology Graph-based Analysis. The approach of building and processing topology graphs
+for determining the possible root causes of performance anomalies is adopted by MonitorRank [38]
+and MicroHECL [44]. They indeed both rely on services to produce interaction traces, including the
+start and end times of service interactions, their source and targ et services, performance metrics
+(viz., latency, error count, and throughput), and the unique ident iﬁer of the corresponding user
+request. This information is then processed to reconstruct se rvice invocation chains for the same
+user request, which are then combined to build the applicatio n topology. They however diﬀer
+because they consider diﬀerent time slices for building topologies, and since MonitorRank [38] and
+MicroHECL [44] exploit topologies to determine the root caus es of application-level and service-
+level anomalies, respectively. MonitorRank [38] and MicroHECL [44] also diﬀer in the method
+applied to enact root cause analysis: MonitorRank [38] performs a random walk on the topology
+graph, whereas MicroHECL explores it through a breadth-ﬁrs t search (BFS).
+MonitorRank [38] enacts batch processing to periodically proce ss the traces produced by appli-
+cation services to generate a topology graph for each time per iod. Based on such graphs, Monitor-
+Rank [38] allows to determine the possible root causes of a perf ormance anomaly observed on the
+application frontend in a given time period. This is done by running the personalised PageRank
+algorithm [32] on the topology graph corresponding to the time period of the observed anomaly
+to determine its root causes. MonitorRank [38] starts from the f rontend service, and it visits the
+graph by performing a random walk with a ﬁxed number of random step s. At each step, the next
+service to visit is randomly picked in the neighbourhood of the service under visit, viz., among the
+service under visit, those it calls, and those calling it. The pi ckup probability of each neighbour is
+
+
+--- Página 18 ---
+
+18 J. Soldani and A. Brogi
+proportional to its relevance to the anomaly to be explained, com puted based on the correlation
+between its performance metrics and those of the frontend servic e (with such metrics available
+in the traces produced in the considered time period). Monitor Rank [38] then returns the list of
+visited services, ranked by the number of times they have been v isited. The idea is that, given that
+services are visited based on the correlation of their perfo rmances with those of the application
+frontend, the more are the visits to a service, the more such ser vice can explain the performance
+anomaly observed on the application frontend.
+MicroHECL [44] instead builds the topology based on the trace s produced in a time window
+of a given size, which ends at the time when a service experience d the performance anomaly
+whose root causes are to be determined. Based on such topology , MicroHECL [44] determines the
+anomaly propagation chains that could have led to the observed anomaly. This is done by start-
+ing from the service where the anomaly was observed and by iterat ively extending the anomaly
+propagation chains along the possible anomaly propagation dir ections, viz., from callee to caller
+for latency/error count anomalies, and from caller to callee for throughput anomalies. At each it-
+eration, the services that can be reached through anomaly prop agation directions are included in
+the anomaly propagation chains if they experienced correspondi ng anomalies. This is checked by
+applying formerly trained machine learning models for oﬄine detec tion of anomalies on each ser-
+vice, viz., support vector machines [76] for latency anomalies , random forests [10] for error count
+anomalies, and 3-sigma rule [16] for throughput anomalies. Whe n anomaly propagation chains
+cannot be further extended, the services at the end of each determ ined propagation chain are con-
+sidered as possible root causes for the initial anomalous serv ice. MicroHECL [44] ﬁnally ranks
+the possible root causes, based on the Pearson correlation b etween their performance metrics and
+those of the service where the performance anomaly was initiall y observed.
+4.3 Monitoring-based Root Cause Analysis Techniques
+Root cause analysis is also enacted by processing the KPIs monito red on the services forming an
+application, throughout monitoring agents installed alongside t he application services. The tech-
+niques enacting such a kind of analysis can be further partitioned i n three sub-classes, based on
+the method they apply to determine the possible root causes fo r an anomaly observed on a service.
+A possibility is to directly process monitored KPIs to determ ine other services that experienced
+anomalies, which may have possibly caused that actually obse rved. Other alternatives rely on
+topology/causality graphs modelling the dependencies among th e services in an application, as
+they visit such graphs to determine which services may have po ssibly caused the observed anom-
+aly.
+4.3.1 Direct Analysis. When an anomaly is detected on the frontend of a multi-service application,
+its possible root causes can be determined by identifying the KP Is monitored on the application
+services that were anomalous in parallel with the frontend anoma ly. The idea is indeed that the
+anomalous KPIs —and their corresponding services— can have poss ibly caused the detected fron-
+tend anomaly. This technique is actually enacted by /u1D716-diagnosis [77] to automatically determine
+the possible root causes of the performance anomalies it detec ts while the application is running
+(Section 3.3.3). /u1D716-diagnosis [77] considers the time series of KPIs monitored on e ach container
+running the application services, from which it extracts two sa me-sized samples. A sample cor-
+responds to the time period where the frontend anomaly was detect ed, while the other sample
+corresponding to a time period where no anomaly was detected. To d etermine whether a KPI can
+have determined the detected anomaly, the similarity between the two samples is computed: if
+the similarity between the two samples is beyond a given thres hold, this means that no change
+on the KPI occurred while the frontend anomaly was monitored, henc e meaning that such KPI
+
+
+--- Página 19 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 19
+cannot have caused such anomaly. Instead, if the similarity is be low the given threshold, the two
+samples are diverse enough to consider the change in such KPI as anomalous and possibly causing
+the frontend anomaly. The list of anomalous KPIs, together with t he corresponding services, is
+returned by /u1D716-diagnosis [77] as the set of possible root causes.
+Wang et al. [86], PAL [63], and FChain [62] also exploit oﬄine detection of anomalous KPIs to
+determine the possible root causes for performance anomalies d etected on the frontend of a multi-
+service application, by however relying on external monitoring t ools to detect such anomalies.
+The root cause analysis proposed by Wang et al. [86] processes both the logs natively produced
+by the services forming an application and the time series of KP Is monitored on such services by
+devoted monitoring agents. They ﬁrst train a long-short term mem ory neural network for each
+service, which models its baseline behaviour in failure-fre e runs. When an anomaly is observed
+on the application, each trained neural network processes the lo gs produced by the corresponding
+service in the time interval when the anomaly was observed. The outputs of all trained neural
+networks are combined to obtain a time series of anomaly degrees for the application. Wang et al.
+[86] then apply mutual information [64] to determine the depend ency of the anomaly degree on
+the KPIs monitored on application services in the same interva l. The obtained correlation values
+are used to provide the list of KPIs that may have possibly caused the observed application anomaly,
+together with the services on which they have been monitored. The list of root causes is sorted
+by decreasing correlation value, with the goal of ﬁrst showing the services’ KPIs having higher
+probability to have caused the observed anomaly.
+PAL [63] and FChain [62] propose two similar techniques to dete rmine the possible root causes
+for an application-level performance anomaly, both based on th e analysis of system-level KPIs
+monitored on application services (viz., CPU usage, free mem ory, and network traﬃc). Their as-
+sumption is indeed that performance anomalies are manifested al so as observable changes in one
+or multiple system-level KPIs. When a performance anomaly is d etected on the application fron-
+tend, PAL [63] and FChain [62] examine each system-level KPI moni tored on each application
+service in a look-back window of a given size. Each KPI is analys ed with a combination of CUSUM
+(Cumulative Sum) charts and bootstrapping [6]. CUSUM charts are used to measure the magnitude
+of changes for the monitored KPI values, both in the original seq uence of monitored values and
+in “bootstraps”, viz., permutations of the monitored KPI valu es obtained by randomly reordering
+them. If the original sequence of monitored KPI values has a magni tude of change higher than
+most bootstraps, it is considered anomalous and the time when th e anomaly started is identiﬁed
+based on the CUSUM charts of the original sequence. PAL [63] and FChain [62] then check whether
+anomalies aﬀected all application services. If this is the ca se, the anomaly is classiﬁed as due to ex-
+ternal reasons (e.g., workload spikes). Instead, if only a subset of application services is aﬀected by
+anomalies, such services are considered as the possible root c auses for the frontend anomaly. PAL
+[63] and FChain [62] return the possible root causing services sorted by chronologically ordering
+the start times of their anomalies. The idea is indeed that the e arliest anomalies may have prop-
+agated from their corresponding services to other services up to the application frontend, hence
+most probably being the root causes for the observed frontend ano maly.
+4.3.2 Topology Graph-based Analysis. MicroRCA [91], Wu et al. [90], Sieve [84], and Brandón et
+al. [9] automatically reconstruct the graph modelling the topology of a running application, which
+they then use to drive the analysis of the possible root causes for observed anomalies. DLA [75]
+also exploits a topology graph to identify the possible root c auses for observed anomalies, but
+rather relying on the application operator to provide such gr aph. The above techniques however
+
+
+--- Página 20 ---
+
+20 J. Soldani and A. Brogi
+diﬀer in the methods applied over topology graphs to determi ne the possible root causes of ob-
+served anomalies, either enacting a random walk over topology gr aph or applying other analysis
+methods.
+Random Walk. MicroRCA [91] considers the status of the Kubernetes deployme nt of an appli-
+cation when an anomaly was detected, viz., which containerised service were running, on which
+nodes they were hosted, and the interactions that occurred among s ervices. MicroRCA [91] ex-
+ploits this information to generate a topology graph, whose ve rtices model the running applica-
+tion services and the node used to host them, and whose oriented ar cs model service interactions
+or service hosting. The topology graph is enriched by also asso ciating each vertex with the time
+series of KPIs monitored on the corresponding service or node. Mi croRCA [91] then extracts an
+“anomalous subgraph” from the topology graph. The anomalous s ubgraph is obtained by extract-
+ing the vertices corresponding to the services where anomalies w ere detected, by including the
+vertices and arcs corresponding the interactions to/from the anomalous services, and by including
+other vertices and arcs from the topology graph so as to obtain a connected subgraph. The anoma-
+lous subgraph constitutes the search space where MicroRCA [9 1] looks for the services that may
+have possibly caused the detected anomalies. The actual sear ch for the root causing services is
+enacted by adapting the random walk-based search proposed in Mo nitorRank [38] (Section 4.2.3)
+to work with the information modelled by the anomalous subgrap h.
+Wu et al. [90] reﬁne MicroRCA [90] to determine the services’ KPIs that m ay have possibly
+caused some anomalies to be detected on some services. They re use the topology-driven search
+proposed by MicroRCA [91] to determine the services that can h ave possibly caused the detected
+anomalies. In addition, Wu et al. [90] process the KPIs monitored on root causing services with the
+autoencoder [24], viz., a neural network that learns to encode inpu t values and to suitably recon-
+struct them from their encoding. Wu et al. [90] ﬁrst train an autoencoder with values for such KPIs
+monitored while no anomaly was aﬀecting the application. They then feed the trained autoencoder
+with the KPI values monitored on the application services whe n the considered anomalies were
+detected. The KPIs whose values are not well-reconstructed, t ogether with their corresponding
+services, are considered as the possible root causes for the d etected anomalies.
+Other Methods. Sieve [84] and Brandón et al. [9] monitor network system calls to collect infor-
+mation on service interactions, which they then exploit to aut omatically reconstruct the topology
+of a running application. When a performance anomaly is observed on the application frontend,
+Sieve [84] exploits such topology to drive the analysis of the possible root causes for the observed
+anomaly. It ﬁrst reduces the dimensionality of to-be-considere d KPIs, by removing those whose
+variance is too small to provide some statistical value, and by clustering the KPIs monitored on
+each service so as to consider only one representative KPI for eac h cluster, viz., that closest to the
+centroid of the cluster. Sieve [84] then explores the possibi lities of a service’s representative KPIs
+to inﬂuence other services’ KPIs using a pairwise comparison me thod: each representative KPI of
+each service is compared with each representative KPIs of anot her service. The choice of which
+services to compare is driven by the application topology: Sieve [84] indeed enacts a pairwise com-
+parison of KPIs monitored only on interacting services, by explo iting Granger causality tests [4]
+to determine whether changes in the values monitored for a servi ce’s KPI were caused by changes
+in those monitored for another service’s KPI. The obtained caus e-eﬀect relations are used to only
+keep the KPIs whose changes were not caused by other services. S uch KPIs, together with their
+corresponding services, are considered as the possible root ca uses for the observed anomaly.
+Brandón et al. [9] enrich the derived topology by associating each service wi th its monitored
+KPIs and with the possibility of marking services as anomalous, by however relying on existing
+anomaly detection techniques to actually detect anomalous ser vices. Whenever the root cause for
+
+
+--- Página 21 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 21
+an anomaly in a service is looked for, the proposed system extr acts subgraph modelling the neigh-
+bourhood for an anomalous service, viz., it includes the vertices close to that modelling the anoma-
+lous service up to a given distance. The anomalous subgraph is c ompared with “anomaly graph
+patterns” provided by the application operator, viz., with graphs modelling already troubleshooted
+anomalies and whose root causing service is known. If the similari ty between an anomalous sub-
+graph and an anomaly graph pattern is above a given threshold, t he corresponding root causing
+service is included among the possible root causes for the consi dered anomaly. If multiple root
+causing services are detected, they are ranked by similarity b etween the corresponding anomaly
+graph patterns and the anomalous subgraph.
+DLA [75] instead starts from the application topology provid ed by the application operator,
+which represents the services forming an application, the containers used to run them, and the VMs
+where the containers are hosted, together with the communicati on/hosting relationships between
+them. DLA [75] transforms the input topology into a Hiearchical Hidden Markov Model (HHMM)
+[14] by automatically determining the probabilities of an anom aly aﬀecting a service, container,
+or VM to be caused by the components it relates to, viz., by the co mponents it interacts with,
+or by those used to host it. Such probabilities are automatic ally determined when an anomaly
+is detected, by processing the latest monitored KPIs (viz., re sponse time and CPU, memory, and
+network consumption) with a combination of the Baum-Welch and Vit erbi algorithms [14]. The
+possible root causes for the detected anomaly are then determ ined by exploiting the obtained
+HHMM to compute the likelihood of the anomaly to be generated by KPI anomalies monitored at
+container- or VM-level. More precisely, DLA computes the path in the HHMM that has the highest
+probability to have caused the anomaly observed on a service. The obtained path is then used to
+elicit the KPIs (and corresponding components) that most probabl y caused the observed anomaly.
+4.3.3 Causality Graph-based Analysis. Various existing techniques determine the possible root
+causes for an anomaly observed on some application service by suitably visiting an automatically
+derived causality graph [18, 19, 25, 42, 43, 48–50, 87]. The v ertices in the causality graph typi-
+cally model application services, with each oriented arc indi cating that the performance of the
+source service depend on that of the target service. Causalit y graph are typically built by exploit-
+ing the well-known PC-algorithm [65]. More precisely, the causality graph is built by starting from
+a complete and undirected graph, which is reﬁned by dropping and or ienting arcs to eﬀectively
+model causal dependencies among the KPIs monitored on services. The reﬁnement is enacted by
+pairwise testing conditional independence between the KPIs monito red on diﬀerent services: if
+the KPIs monitored on two services result to be conditionally ind ependent, the arc between the
+services is removed. The remaining arcs are then oriented based on the structure of the graph.
+The existing causality graph-based techniques however diﬀer in the methods applied to process
+causality graphs to determine the possible root causes for ob served anomalies. The most common
+methods are visiting the causality graph through a BFS or a rand om walk, but there exist also
+techniques enacting other causality graph-based analysis meth ods.
+BFS. CauseInfer [18, 19] and Microscope [25, 42] determine the possi ble root causes for the
+response time anomalies they detect on the frontend of a multi-se rvice application. They rely on
+monitoring agents to collect information on service interactions and their response time, with Cau-
+seInfer [18, 19] installing them in the nodes where the applicati on services run, whilst Microscope
+[25, 42] assuming monitoring agents to be included in the k8s deplo yment of an application. The
+monitored information is processed with the PC-algorithm to b uild a causality graph, by exploit-
+ing /u1D43A2 cross-entropy [65] to test conditional independence between the response times monitored
+on diﬀerent services. The causality graph is enriched by also i ncluding arcs modelling the depen-
+dency of each service with the services it invokes. On this basi s, CauseInfer [18] and Microscope
+
+
+--- Página 22 ---
+
+22 J. Soldani and A. Brogi
+[25, 42] enact root cause inference by recursively visiting the o btained causality graph, starting
+from the application frontend. For each visited service, they consider the services on which it
+depends: if all such services were not aﬀected by response time a nomalies, the currently visited
+service is considered a possible root cause. Otherwise, Caus eInfer [18, 19] and Microscope [25, 42]
+recursively visit all services that were aﬀected by response time anomalies to ﬁnd the possible root
+causes for the anomaly observed on the currently visited servi ce. To determine anomalies in the
+response times of visited services, CauseInfer [18, 19] compu tes an anomaly score based on the
+cumulative sum statistics on the history of monitored respons e times. Microscope [25, 42] instead
+exploits standard deviation-based heuristics to determine wh ether the latest monitored response
+times were anomalous. When all possible root causes have been identiﬁed, CauseInfer [18, 19]
+ranks them based on their anomaly score, whilst Microscope [25 , 42] ranks them based on the
+Pearson correlation between their response times and that of t he application frontend.
+Qiu et al. [69] instead consider service-level performance anomalies, vi z., they aim at determin-
+ing the possible root causes for an anomaly observed in the KPIs monitored on any service in an
+application (rather than on the application frontend). To det ermine such root causes, they exploit
+the PC-algorithm [65] to build causality graphs whose verti ces correspond to KPIs monitored on
+application services (rather than to the services themselves), viz., their response times, error count,
+queries per second, and resource consumption. Qiu et al. [69] also enrich the causality graph by
+including arcs among KPIs also when a dependency between the corre sponding services is indi-
+cated in the application speciﬁcation provided as input by th e application operator. The arcs in
+the causality graph are also weighted, with each arc’s weigh t indicating how much the source KPI
+inﬂuences the target KPI. The weight of each arc is computed by d etermining the Pearson corre-
+lation between the sequence of signiﬁcant changes in the source a nd target KPIs, with signiﬁcant
+changes being determined by processing the corresponding time ser ies of monitored KPI values
+with the solution proposed by Luo et al. [47]. The root cause analysis is then enacted with a BFS in
+the causality graph, starting from the KPI whose anomaly was ob served. This allows to determine
+all possible paths outgoing from the anomalous KPI in the causa lity graph, which all correspond
+to possible causes for the anomaly observed on such KPI. The pa ths are then sorted based on the
+sum of the weights associated to the edges in the path by prior itizing shorter paths in the case of
+paths whose sum is equivalent. In this way, Qiu et al. [69] prioritize the paths including the KPIs
+whose changes most probably caused the observed anomaly.
+Random Walk. CloudRanger [87], MS-Rank [48, 49], and AutoMAP [50] exploit the PC-algorithm
+to build a causality graph by processing the KPIs monitored on a pplication services. As for KPIs,
+CloudRanger [87] considers response time, throughput, and powe r. Such KPIs are also considered
+by MS-Rank [48, 49] and AutoMAP [50], in addition to the service s’ availability and resource con-
+sumption. CloudRanger [87], MS-Rank [48, 49], and AutoMAP [50] however diﬀer from CauseInfer
+[18] and Microscope [25, 42] because they exploit /u1D451-separation [20] (rather than /u1D43A2 cross entropy)
+to test conditional independence while building the causality gra ph with the PC-algorithm [65].
+They also diﬀer in the way they enact root cause analysis on obta ined causality graphs: a causality
+graph indeed provides the search space where CloudRanger [87], MS-Rank [48, 49], and AutoMAP
+[50] perform a random walk to determine the possible root cause s for a performance anomaly ob-
+served on the application frontend. The random walk starts from the application frontend and
+it consists of repeating /u1D45B times (with /u1D45B equal to the number of services in an application) a ran-
+dom step to visit one of the services in the neighbourhood of the currently visited service, viz.,
+the set including the currently visited service, together with the services that can be reached by
+traversing forward/backward arcs connected to the currently visited service. At each iteration, the
+probability of visiting a service in the neighbourhood is prop ortional to the correlation of its KPIs
+
+
+--- Página 23 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 23
+with those of the application frontend. CloudRanger [87], MS-R ank [48, 49], and AutoMAP [50]
+rank the application services based on how many times they have been visited, considering that
+most visited services constitute the most probable root caus es for the anomaly observed on the
+frontend.
+Diﬀerently from the above discussed techniques [48–50, 87], M icroCause [55] determines the
+root causes of service-level performance anomalies by exploi ting the PC-algorithm [65] to build a
+causality graph whose vertices correspond to KPIs monitored o n application services (rather than
+to the services themselves). In particular, MicroCause [55 ] considers the response time monitored
+on application services, their error count, queries per seco nd, and resource consumption. Micro-
+Cause [55] then determines the KPIs that experienced anomalies and the time when their anomaly
+started by exploiting the SPOT algorithm [80]. MicroCause [8 0] also computes an anomaly score
+for each KPI, essentially by measuring the magnitude of its anoma lous changes. This information
+is then used to drive a random walk over the causality graph to d etermine the possible root causes
+for an anomalous KPI being observed on a service. MicroCause [55] starts from the anomalous KPI
+and repeats a given number of random steps, each consisting of staying in the currently visited KPI
+or randomly visiting a KPI that can be reached by traversing forw ard/backward arcs connected to
+the currently visited KPI. At each step, the probability of vi siting a KPI is based on the time and
+score of its anomaly, if any, and on the correlation of its values with those of the anomalous KPI
+whose root causes are being searched. The KPIs visited during t he random walk constitute the
+set of possible root causes returned by MicroCause [55], ranke d based on their anomaly time and
+score.
+Other Methods. FacGraph [43] exploits the PC-algorithm [65] with /u1D451-separation [20] to build
+causality graphs, whilst also assuming the same frontend anomal y to be observed in multiple time
+intervals. It indeed exploits the PC-algorithm to build multi ple causality graphs, each built on
+the latency and throughput monitored on application services d uring the diﬀerent time intervals
+when the frontend anomaly was observed. FacGraph [43] then sear ches for anomaly propagation
+subgraphs in the obtained causality graphs, with each subgra ph having a tree-like structure and
+being rooted in the application frontend. The idea is that an anomaly originates in some application
+services and propagates from such services to the application frontend. All identiﬁed subgraphs are
+assigned a score based on the frequency with which they appear i n the causality graphs. Only the
+subgraphs whose score is higher than a given threshold are kept, as they are considered as possible
+explanations for the performance anomaly observed on the applic ation frontend. FacGraph [43]
+then returns the set of services corresponding to leaves in the t ree-like structure of each of the
+kept subgraphs, which constitute the possible root causes fo r the observed frontend anomaly.
+Diﬀerently from FacGraph [43], LOUD [51] determines the root c auses of service-level perfor-
+mance anomalies by building causality graphs whose vertices correspond to KPIs monitored on ap-
+plication services (rather than to the services themselves). In addition, LOUD [51] is “KPI-agnostic”,
+as it works with any set of KPIs for monitored on the services for ming an application. LOUD [51]
+relies on the IBM ITOA-PI [21] to detect anomalous KPIs monitor ed on the services forming an
+application (Section 3.3.1), and to automatically determine the possible root causes for such anom-
+alies. The IBM ITOA-PI [21] is indeed exploited to automatica lly build a causality graph and to
+process such graph. This is done under the assumption that the a nomalous KPIs related to a de-
+tected anomaly are highly correlated and form a connected subgra ph of the causality graph. In
+particular, LOUD assumes that the anomalous behaviour of the service whose KPIs are anoma-
+lous is likely to result in the anomalous behaviour of service s it interacts with, either directly or
+through some other intermediate services. Based on this assu mption, LOUD exploits graph cen-
+trality indices to identify the anomalous KPIs that best charac terize the root cause of a detected
+
+
+--- Página 24 ---
+
+24 J. Soldani and A. Brogi
+performance anomaly: the KPIs with the highest centrality scores likely correspond to the services
+that are responsible for the detected anomaly.
+4.4 Discussion
+Table 2 recaps the surveyed root cause analysis techniques by d istinguishing their classes, viz.,
+whether they are log-based, distributed tracing-based, or m onitoring-based, as well as the method
+they apply to determine the possible root causes for an observ ed anomaly. The table classiﬁes
+the surveyed techniques based on whether they identify the pos sible root causes for functional
+or performance anomalies, observed at application-level (e.g ., on the application frontend) or on
+speciﬁc services in the application, as well as on whether the y are already integrated with any of
+the anomaly detection techniques surveyed in Section 3. Table 2 also provides some insights on
+the artifacts that must be provided to the surveyed root cause analysis techniques, as input needed
+to actually search for possible root causes of observed anoma lies, and it recaps the root causes
+they automatically identify. In the latter perspective, the table distinguishes whether the surveyed
+techniques identify the services, events, or KPIs that possibl y caused an observed anomaly, and
+whether the identiﬁed root causes are ranked, with higher ranksassigned to those that have higher
+probability to have caused the observed anomaly.
+Taking Table 2 as a reference, we hereafter summarise the surve yed techniques for identify-
+ing the possible root causes for detected anomalies (Section 4 .4.1). We also discuss them under
+three diﬀerent perspectives, viz., ﬁnding a suitable compromi se between the identiﬁed root causes
+and setup costs (Section 4.4.2), their accuracy (Section 4.4 .3), and the need for explainability and
+countermeasures (Section 4.4.4).
+4.4.1 Summary. The surveyed root cause analysis techniques allow to determinethe possible root
+causes for anomalies observed on multi-service applications. In some cases, the root cause analysis
+techniques are enacted in pipeline with anomaly detection. Whenev er an anomaly is detected to
+aﬀect the whole application or one of its services, a root caus e analysis is automatically started to
+determine the possible root causes for such an anomaly [18, 19, 25, 42, 45, 51, 75, 77, 86, 87, 90, 91].
+In this case, the pipeline of techniques can be used as-is to aut omatically detect anomalies and
+their possible root causes. The other techniques instead dete rmine the possible root causes for
+anomalies observed with external monitoring tools, by end users, or by application operators
+[1, 9, 28, 38, 43, 44, 48–50, 55, 56, 62, 63, 69, 84, 96]. By comb ining the information on the type and
+grain of detected/analysed anomalies available in Tables 1 and 2, application operators can deter-
+mine which root cause analysis technique can be used in pipeline w ith a given anomaly detection
+technique, after applying the necessary integration to both tec hniques to let them successfully
+interoperate.
+Whichever is the way of detecting anomalies, their root cause a nalysis is typically enacted on
+a graph modelling the multi-service application where anomal ies have been observed (Table 2).
+A possibility is to visit a graph modelling the application to pology, which can be automatically
+reconstructed by monitoring service interactions [9, 84, 90, 91] or from distributed traces [38, 44],
+or which must be provided as input by the application operator [75]. The most common, graph-
+based approach is however reconstructing a causality graph fr om the application logs [1] or from
+the KPIs monitored on the services forming an application [18, 19, 25, 42, 43, 48–51, 55, 69, 87],
+typically to model how application services inﬂuence each oth er. The vertices in a causality graph
+either model the application services [18, 19, 25, 42, 43, 48–50, 87] or the KPIs [51, 55, 69] monitored
+on such services, whereas each arc indicates that the performance of the target service/KPI depends
+on that of the source service/KPI. Causality graphs are alwa ys obtained (but for the case of LOUD
+[51]) by applying the PC-algorithm [65] to the time series of logged events/monitored KPIs, as such
+
+
+--- Página 25 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 25
+Table 2. Classification of root cause analysis techniques, b ased on their class (viz., L for log-based techniques,
+DT for distributed tracing-based techniques, M for monitori ng-based techniques), the applied method,
+whether the detection of analysed anomalies is integrated or done with external too ls (viz., I for integrated
+pipelines, E for external tools), the type (viz., F for functional anomalies, P for performance anomal ies) and
+grain of explained anomalies (viz., A for application-level anoma lies, S for service-level anomalies), the iden-
+tified root causes, and the input they need to run.
+Anomaly
+Class Method Det. Type Gran. Root Causes Needed Input
+Aggarwal et al. [1] L random walk on causality graphs E F A service runtime logs, app spec
+Zhou et al. [96] DT visual trace comparison E F , P A events previous and runtime traces
+GMTA [28] DT visual trace comparison E F , P A services previous and runtime traces
+CloudDiag [56] DT RPCA on traces E P A ranked services app deployment
+TraceAnomaly [45] DT direct KPI correlation I F , P A services previous and runtime traces
+MonitorRank [38] DT random walk on topology graphs E P A ranked services app deployment
+MicroHECL [44] DT BFS on topology graphs E P S ranked services previous and runtime traces
+/u1D716-diagnosis [77] M direct KPI correlation I P A service KPIs k8s deployment
+Wang et al. [86] M direct KPI correlation I F , P S service KPIs runtime logs, monitored KPIs
+PAL [63] M direct KPI correlation E P A ranked services app deployment
+FChain [62] M direct KPI correlation E P A ranked services app deployment
+MicroRCA [91] M random walk on topology graphs I P S services k8s deployment, workload generator
+Wu et al. [90] M random walk on topology graphs I P S service KPIs k8s deployment, workload generator
+Sieve [84] M KPI correlation on topology graphs E P A service KPIs app deployment
+Brandón et al. [9] M pattern matching on topology graphs E F , P S ranked services app deployment, anomaly patterns
+DLA [75] M Markov analysis on topology graphs I P S service KPIs k8s deployment, app spec
+CauseInfer [18, 19] M BFS on causality graphs I P A ranked services target app deployment
+Microscope [25, 42] M BFS on causality graphs I P A ranked services target app deployment
+Qiu et al. [69] M BFS on causality graphs E P S ranked service KPIs monitored KPIs, app spec
+CloudRanger [87] M random walk on causality graphs I P A ranked services app deployment, prev. monitored KPIs
+MS-Rank [48, 49] M random walk on causality graphs E P A ranked services monitored KPIs
+AutoMAP [50] M random walk on causality graphs E P A ranked services monitored KPIs
+MicroCause [55] M random walk on causality graphs E P S ranked service KPIs monitored KPIs
+FacGraph [43] M correlation of causality graphs E P A ranked services monitored KPIs
+LOUD [51] M centrality on causality graphs I P S ranked service KPIs app deployment, workload generator
+algorithm is known to allow determining causal relationships in time series, viz., by identifying
+whether the values in a time series can be used to predict thos e of another time series.
+The search can then be performed by visiting the topology/cau sality graph, starting from the
+application frontend in the case of application-level anomalies [1, 18, 19, 25, 38, 42, 43, 48–50, 84, 87]
+or from the KPI/service where the anomaly was actually observ ed [44, 51, 55, 69, 90, 91]. Diﬀerent
+methods are then applied to visit the graph, the most intuitiv e being a BFS over the graph to
+identify all possible paths that could justify the observed a nomaly [69]. To reduce the paths to be
+visited, the BFS is often stopped when no anomaly was aﬀecting any of the services that can be
+reached from the currently visited service, which is hence cons idered a possible root cause for the
+observed anomaly [18, 19, 25, 42, 44]. The most common method i s however that ﬁrst proposed
+in MonitorRank [38] and then reused by various techniques [48–50 , 55, 87, 90, 91]. In this case,
+the graph is visited through a random walk, where the probabil ity of visiting a service with a
+random step is proportional to the correlation between the per formances of such service and of
+the service where the anomaly was observed. Rather than retur ning all possible root causes (as
+per what modelled by the graph), random walk-based techniques return a ranked list of possible
+root causes, under the assumption that the more a service gets visited through the random walk,
+the more is probable that it can have caused the observed anoma ly [38, 48, 49].
+Other graph-based root cause analysis techniques anyhow exist , either using the application
+topology to drive the pairwise comparison of monitored performances [84], or based on processing
+the whole topology/causality graph to determine the possible root causes for an observed anomaly
+[9, 51, 75]. As for processing the application topology, the a lternatives are twofold, viz., enacting
+pattern matching to reconduct the observed anomaly to some already troubleshooted situation [9],
+or transforming the topology into a probabilistic model to elic t the most probable root causes for
+the observed anomaly [75]. In the case of causality graph, instead, graph processing corresponds to
+
+
+--- Página 26 ---
+
+26 J. Soldani and A. Brogi
+computing graph centrality indexes to rank the KPIs monitored on services, assuming that highest
+ranked KPIs best characterise the observed anomaly [51].
+Quite diﬀerent methods are trace comparison and direct KPI cor relation. In the case of trace
+comparison, the idea is to provide application operators wit h a graphical support to visualise and
+compare traces, in such a way that they can troubleshoot the t races corresponding to anomalous
+runs of an application [28, 96]. Direct KPI correlation is inst ead based the idea here is that an
+anomaly observed on a service can be determined by the co-occurrence of other anomalies on other
+services. The proposed method is hence to directly process th e traces produced by application
+services [45, 56] or their monitored KPIs [62, 63, 77, 86] to de tect co-occurring anomalies, viz.,
+occurring in a time interval including the time when the initiallyconsidered anomaly was observed.
+Such co-occurring anomalies are considered as the possible roo t causes for the observed anomaly.
+4.4.2 Identified Root Causes vs. Setup Costs. The surveyed techniques determine possible root
+causes for anomalies of diﬀerent types and granularity, by requi ring diﬀerent types of artifacts
+(Table 1). Independently from the applied method, trace-based and monitoring-based techniques
+reach a deeper level of detail for considered anomalies and identiﬁed root causes, if compared with
+the only available log-based technique. The log-based technique by Aggarwal et al. [1] determines a
+root causing service, which most probably caused the functional anomaly observed on the frontend
+of an application. The available trace-based and monitoring-ba sed techniques instead determine
+multiple possible root causes for application-level anomali es [18, 19, 25, 28, 38, 42, 43, 45, 48–
+50, 56, 62, 63, 77, 84, 87, 96] or service-level anomalies [9, 4 4, 51, 55, 69, 75, 86, 90, 91]. They can
+also provide more details on the possible root causes for an observed anomaly, from the application
+services that may have caused it [9, 18, 19, 28, 38, 43–45, 48– 50, 56, 62, 63, 87, 91] up to the actual
+events [96] or KPIs monitored on such services [51, 55, 69, 75, 7 7, 84, 86, 90]. To help application
+operators in troubleshooting the multiple root causes identi ﬁed for an observed anomaly, some
+techniques also rank the possible root causing services [9, 18, 19, 25, 38, 42–44, 48–50, 56, 62, 63, 87]
+or KPIs [51, 55, 69]. The idea is that highest ranked root cause s are more likely to have caused an
+observed anomaly, hence helping application operators to earl ier identify the actual root causes
+for the observed anomaly, often saving them from troubleshoot ing all possible root causes.
+At the same time, the log-based root cause analysis proposed b y Aggarwal et al. [1] directly
+works with the event logs produced by application services, b y inferring causal relationships
+among logged events based on an application speciﬁcation prov ided by the application operator.
+The log-based root cause analysis technique proposed by Aggar wal et al. [1] hence assumes that
+application services log events, which is typically the case , whilst not requiring any further ap-
+plication instrumentation. As we already discussed in Section 3.4.2, distributed tracing-based and
+monitoring-based techniques instead require applications to beinstrumented to feature distributed
+tracing or to be deployed together with agents monitoring KPIs on their services, respectively. The
+surveyed techniques also often rely on speciﬁc technologies, such as k8s [75, 77, 90, 91], assume
+the deployment of an application to be such that each service is deployed on a diﬀerent VM [62, 63],
+or require the application operator to provide additional ar tifacts, e.g., a speciﬁcation of the appli-
+cation topology [1, 69, 75], known anomaly patterns [9], or work load generators [51, 90, 91].
+The surveyed root cause analysis techniques hence diﬀer in the type and granularity of observed
+anomalies they can explain, in the root causes they identify, and in their applicability to a multi-
+service application as it is. In particular, whilst some techniques can achieve a deeper level of detail
+in identiﬁed root causes and rank them based on their probabilit y to have caused an observed
+anomaly, this is paid with the cost for setting them up to work wi th a given application, viz.,
+to suitably instrument the application or its deployment, or to provide the needed artifacts. The
+choice of which technique to use for enacting root cause analysis on a given application hence
+
+
+--- Página 27 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 27
+consists of ﬁnding a suitable trade-oﬀ between the level and ranki ng of identiﬁed root causes and
+the cost for setting up such technique to work with the given app lication. We believe that the
+classiﬁcation provided in this paper can provide a ﬁrst supp ort for application operators wishing
+to choose the root cause analysis technique most suited to thei r needs.
+4.4.3 Accuracy of Enacted Root Cause Analyses. As for the case of anomaly detection (Section 3.4.3),
+false positives and false negatives can aﬀect the accuracy of r oot cause analysis techniques. False
+positives here correspond to the services or KPIs that are ide ntiﬁed as possible root causes for an
+observed anomaly, even if they actually have nothing in common with such anomaly. The only sit-
+uation in which no false positive is returned by a root cause anal ysis technique is when Aggarwal
+et al. [1] returns the service that is actually causing an observed ano maly. In all other cases, false
+positives are there: if Aggarwal et al. [1] returns a service diﬀerent from that actually causing an
+observed anomaly, the returned service is a false positive. Th e other surveyed techniques instead
+return multiple possible root causes, often including variou s false positives. Such false positives
+put more eﬀort on the application operator, who is required t o troubleshoot the corresponding
+services, even if they actually not caused the anomaly whose ro ot causes are being searched.
+At the same time, returning multiple possible root causes redu ces the risk for false negatives,
+viz., for the actual root causes of an observed anomaly to not be amongst those determined by the
+enacted root cause analysis. The impact of false negatives is ev en more severe than that of false
+positives, which puts more eﬀort on the application operato r [69]. The main purpose of root cause
+analysis is indeed to automatically identify the actual root ca uses for an observed anomaly, and
+missing such actual root causes (as in the case of false negativ es) may make the price to enact root
+cause analysis not worthy to be paid. This is the main reason why most of the surveyed techniques
+opt to return multiple possible root causes, amongst which th e actual one is likely to be. As we
+already highlighted in Section 4.4.1, to reduce the eﬀort to be put on the application operator to
+identify the actual root cause among the returned ones, some tech niques also rank them based on
+their likelihood to have caused the observed anomaly [38].
+False negatives are however always around the corner. The commo n driver for automatically
+identifying root causes with the surveyed techniques is correl ation, which is used to correlate
+oﬄine detected anomalies or to drive the search within the appl ication topology or in a causality
+graph. It is however known that correlation is however not ensuring causation [12], hence meaning
+that the actual root cause for an anomaly observed in a service may not be amongst the services
+whose behaviour is highly correlated with that of the anomalo us service, but rather in some other
+service. Spurious correlations impact more on those techniques determining causalities by relying
+on correlation only, e.g., to determine which is the root cause among co-occurring anomalies, or
+to build a causality graph. One may hence think that topology-dr iven techniques are immune
+to spurious correlations, as they rely on the explicit modell ing of the interconnections between
+the services forming an application and their hosting nodes. How ever, those techniques enacting
+correlation-guided random walks over the topology of an appli cation are still prone to spurious
+correlations. At the same time, even if a technique enacts an ext ensive search over the application
+topology and considers all modelled dependencies, it may miss th e actual root cause in some cases.
+For instance, if a topology is just representing service interact ions, a technique analysing such
+topology may miss the case of performance anomalies aﬀecting a s ervice because other services
+hosted on the same node are consuming all computing resources. It may also be the case that
+—independently from the applied method— a root cause technique a ctually determines the root
+cause for an observed anomaly, but the latter is excluded fromthose returned because its estimated
+likelihood to have caused the observed anomaly is below a give n threshold.
+
+
+--- Página 28 ---
+
+28 J. Soldani and A. Brogi
+All the surveyed techniques are hence subject to both false pos itives and false negatives, as they
+are actually inherent to the root cause analysis problem itself . False positives/negatives are indeed
+a price to pay when enacting root cause analysis. A quantitative c omparison of the accuracy of
+the diﬀerent techniques on given applications in given contexts would further help application
+operators in this direction, and it will complement the informat ion in this survey in supporting
+application in choosing the root cause analysis techniques bes t suited to their needs. Such a quan-
+titative comparison is however outside of the scope of this s urvey and left for future work.
+4.4.4 Explainability and Countermeasures. The problem of false positives/negatives amongst iden-
+tiﬁed root causes can be mitigated by addressing one of the open challenges in root cause analysis:
+explainability. Identiﬁed root causes should be associated w ith explanations on why they may
+have caused an observed anomaly, as well as why they are ranked h igher than other possible root
+causes, in the case of techniques returning a ranking of possible r oot causes. Such information
+would indeed help application operators in identifying the fal se positives to get excluded, or in
+considering the possible root causes in some order diﬀerent from that given by the ranking, if they
+believe that their associated explanations are more likely to have caused an observed anomaly.
+In addition, as we discussed in Section 4.4.3, false negatives may be due to the fact that a root
+cause analysis technique excluded possible root causes if the ir likelihood to have caused an ob-
+served anomaly was below a given threshold. If returned root ca uses would be associated with
+explanations on why they were considered such, we may avoid cutt ing the returned set of pos-
+sible root causes, hence reducing the risk of techniques to consi der as false negatives those root
+causes that they actually determined. Again, application ope rators could exploit provided expla-
+nations to directly exclude the root causes corresponding to fal se positives.
+Recommending countermeasures to be enacted to avoid the identiﬁed root causes to cause again
+the correspondingly observed anomalies is also an open challeng e. All the surveyed techniques
+allow to determine possible root causes for an observed anomal y, viz., the set of services that may
+have caused the anomaly, or the trace events or KPIs collected o n such services. The possible root
+causes are returned to the application operator, who is in cha rge of further troubleshooting the
+potentially culprit services to determine whether/why they a ctually caused the observed anomaly.
+At the same time, the possible root causes are identiﬁed based on data collected on the services
+forming an application, which is processed only to enact root cau se analysis. Such data could
+however be further processed to further support the applica tion operator, e.g., to automatically
+extract possible countermeasures to avoid it to cause the obs erved anomaly [11]. For instance, if
+a service logged an error event that caused a cascade of errors reaching the service where the
+anomaly was observed, the root cause analysis technique could f urther process the error logs to
+suggest how to avoid such error propagation to happen again, e .g., by introducing circuit breakers
+or bulkheads [72]. If a service was responding too slowly and cau sed some performance anomaly
+in another service, this information can be used to train machine learning models to predict similar
+performance degradations in the root causing service, which co uld then be used to preemptively
+scale such service and avoid the performance degradation to ag ain propagate in future runs of an
+application. The above are just two out of many possible examples, deserving further investigation
+and opening new research directions.
+5 RELATED WORK
+Anomaly detection and root cause analysis are crucial in nowaday s enterprise IT applications
+[45, 87]. Techniques for solving both problems have already be en discussed in existing surveys,
+which however diﬀer from ours as they consider either anomaly d etection or root cause analysis.
+
+
+--- Página 29 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 29
+Chandola et al. [16] and Akoglu et al. [2] survey the research on detecting anomalies in data.
+In both surveys, the focus is on the generic problem of signiﬁca nt changes/outlier detection in
+data, independently of whether this is done online or oﬄine, or what t he data is about. We diﬀer
+from both surveys as we focus on online anomaly detection in a spe ciﬁc type of data, viz., logs,
+traces, or KPIs monitored on application services. This allo ws us to provide a more detailed de-
+scription of how such techniques can detect anomalies in running m ulti-service applications, as
+well as to compare and discuss them under dimensions peculiar to s uch problem, e.g., whether
+they can detect application- or service-level anomalies, the cost for their setup, or their accuracy
+in dynamically changing applications. In addition, the studies surveyed by Chandola et al. [16] and
+Akoglu et al. [2] are dated 2015 at most, hence meaning that various anomaly detection techniques
+for multi-service applications are not covered by such survey s. Such techniques have indeed been
+proposed after 2014, when microservices were ﬁrst proposed [41] and gave rise to the widespread
+use of multi-service architectures [81]. Finally, diﬀerentl y from Chandola et al. [16] and Akoglu
+et al. [2], we also survey the analysis techniques that can be used in a pipeline with the surveyed
+anomaly detection techniques to determine the possible root ca uses for detected anomalies.
+Steinder and Sethi [83], Wonget al. [89], and Sole et al. [82] survey solutions for determining the
+possible root causes for failures in software systems. In pa rticular, Steinder and Sethi [83] survey
+techniques for determining the root causes of anomalies in compu ter networks. Wong et al. [89]
+instead provide an overview of the techniques allowing to identi fy the root causes of failures in
+the source code of a single software program. Both Steinder and S ethi [83] and Wong et al. [89]
+hence diﬀer from our survey as they focus on software systems d iﬀerent than multi-service ap-
+plications. In this perspective, the survey by Sole et al. [82] is closer to ours, since they focus on
+techniques allowing to determine the root causes of anomalies ob served in multi-component soft-
+ware systems, therein included multi-service applications. The focus of Sole et al. [82] is however
+complementary to ours: they analyse the performance and scalabi lity of the surveyed root cause
+analysis techniques, whilst we focus on more qualitative aspe cts, e.g., what kind of anomalies can
+be analysed, which analysis methods are enacted, which instrume ntation they require, or which
+actual root causes are determined. In addition, we also survey existing techniques for detecting
+anomalies in multi-service application, with the aim of suppo rting application operators in set-
+ting up their pipeline to detect anomalies in their applications and to determine the root causes of
+observed anomalies.
+Another noteworthy secondary study is that by Aryaet al. [5], who evaluate several state-of-the-
+art techniques for root cause analysis, based on logs obtained f rom a publicly available benchmark
+multi-service applications. In particular, they consider Granger causality-based techniques, by pro-
+viding a ﬁrst quantitative evaluation of their performance and a ccuracy on a common dataset of
+application logs. They hence complement the qualitative comp arison in our survey with a ﬁrst
+result along a research direction emerging from our survey, vi z., quantitatively comparing the
+performance and accuracy of the existing root cause analysis tec hniques.
+In summary, to the best of our knowledge, ours is the ﬁrst survey on the techniques for detecting
+anomalies that can be symptoms of failures in multi-service a pplications, while at the same time
+presenting the analysis techniques for determining possible root causes for such anomalies. It is
+also the ﬁrst survey providing a more detailed discussion of s uch techniques in the perspective of
+their use with multi-service applications, e.g., whether th ey can detect and analyse anomalies at
+application- or service-level, which instrumentation they re quire, and how they behave when the
+services forming an application and their runtime environment cha nge over time.
+
+
+--- Página 30 ---
+
+30 J. Soldani and A. Brogi
+6 CONCLUSIONS
+To support application operators in detecting failures and id entiying their possible root causes,
+we surveyed existing techniques for anomaly detection and root c ause analysis in modern multi-
+service applications. Other than presenting the methods appli ed by such techniques, we discussed
+the type and granuality of anomalies they can detect/analyse, their setup costs (viz., the instrumen-
+tation that application operators must apply to their appli cations to use such techniques, and the
+additional artifacts they must produce), their accuracy and a pplicability to dynamically changing
+applications, and open challenges on the topic.
+We believe that our survey can provide beneﬁts to practicitio ners working with modern multi-
+service applications, such as microservice-based applicat ions, for instance. Our survey provides
+a ﬁrst support for setting up a pipeline of anomaly detection and r oot cause analysis techniques,
+so that failures are automatically detected and analysed in mu lti-service applications. We indeed
+not only highlighted which existing techniques already come in a n integrated pipeline, but we
+also discussed the type and granularity of anomalies they consid er. This provides a baseline for
+application operators to identify the anomaly detection and ro ot cause analysis techniques that
+—even if coming as independent solutions— could be integrated in a p ipeline, since they identify
+and explain the same type/granularity of anomalies. This, toge ter with our discussion on the tech-
+niques’ setup costs (Sections 3.4.2 and 4.4.2), provides a ﬁrst support to practitioners for choosing
+the most suited techniques for their needs.
+In this perspective, a quantitative comparison of the perfor mance of the surveyed techniques
+would further support practitioners, and it deﬁnitely deserve s future work. Indeed, whilst the sur-
+veyed techniques already measure their performance or accura cy, sometimes also in comparison
+with other existing techniques, this is typically done with exp eriments on diﬀerent reference ap-
+plications running in diﬀerent environments. This makes it complex to quantitatively compare the
+existing anomaly detection and root cause analysis techniques, hence opening the need for studies
+quantitatively comparing the performance of such techniques by ﬁxing the reference applications
+and runtime environments, much in a similar way as Arya et al. [5] did for a subset of existing
+root cause analysis techniques. Quantitative performance comp arisons would complement the re-
+sults of our qualitative comparison, providing practitioners with more tools to choose the anomaly
+detection and root cause analysis techniques most suited to the ir applications’ requirements.
+Our survey can also help researchers investigating failures a nd their handling in modern multi-
+service applications, as it provides a ﬁrst structured discussion of anomaly detection and root cause
+analysis techniques in such a kind of applications. For instance, w e discussed how false positives
+and false negatives can negatively aﬀect the accuracy of observed anomalies/identiﬁed root causes
+(Sections 3.4.3 and 4.4.3). Whilst false positives could resu lt in unnecessary work for application
+operators, false negatives could severely impact on the outc omes of the surveyed technique: false
+negatives indeed correspond to considering a service as not anomalous or not causing an observed
+anomaly, even if this was actually the case. In both cases, fal se positives/negatives can occur if the
+services forming an application or its runtime conditions change over time. Whilst some of the sur-
+veyed techniques already consider the issue of accuracy losse s in the case of application changing
+over time, this is done with time consuming processes, e.g., by r e-training the machine learning
+models used to detect anomalies [23, 75, 88] or by relying on app lication operators to provide up-
+dated artifacts to identify possible root causes [9]. Re-tra ining or manual updates, as well as the
+other proposed updates, are hence not suited to get continuouslyenacted, but rather require to ﬁnd
+a suitable tradeoﬀ between the update period and the accuracy of enacted anomaly detection/root
+cause analysis [23, 75]. However, modern software delivery practices are such that new versions of
+
+
+--- Página 31 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 31
+the services forming an application are continuously released [30], and cloud application deploy-
+ments are such that services are often migrated from one runtime to another [15]. An interesting
+research direction is hence to devise anomaly detection and roo t cause analysis techniques that
+can eﬀectively work also in presence of continuous changes in mul ti-service applications, either
+adapting the surveyed ones or by devising new ones, e.g., by exploi ting the recently proposed
+continual learning solutions [46].
+Other two interesting research directions already emerged in S ections 3.4.4 and 4.4.4, where we
+discussed the need for explainability and countermeasures. On the one hand, associating observed
+anomalies and their identiﬁed root causes with explanations of wh y they are considered so would
+allow application operators to directly exclude false posi tives, which in turn means that, e.g., we
+could avoid cutting the possible root causes for an observed a nomaly to only the most probable
+ones. Indeed, an application operator could be provided with all possible root causes and she could
+later decide which deserve to be troubleshooted based on the ir explanations. This hence calls for
+anomaly detection and root cause analysis techniques that are “e xplainable by design”, much in
+the same way as the need for explainability is nowadays recognize d in AI [26].
+On the other hand, recommending potential countermeasures to be e nacted to avoid (the fail-
+ures corresponding) to observed anomalies and their root causes would enable avoiding such fail-
+ures to happen again in the future. This could be done both for a nomaly detection and for root
+cause analysis. Indeed, whilst avoiding (the failure corresponding to a) detected anomaly of course
+needs acting on the root causes for such an anomaly, countermeasu res could anyhow be taken to
+avoid the anomaly in a service to propagate to other services. At the same time, the possible root
+causes for an observed anomaly are identiﬁed based on data coll ected on the services forming an
+application, which is processed only to enact root cause analysi s. Such data could however be fur-
+ther processed to automatically extract possible countermeasures to avoid it to cause the observed
+anomaly. For instance, if a service logged an error event that caused a cascade of errors reaching the
+service where the anomaly was observed, the root cause analysi s technique could further process
+the error logs to suggest how to avoid such error propagation to happen again, e.g., by introducing
+circuit breakers or bulkheads [72]. If a service was respondi ng too slowly and caused some perfor-
+mance anomaly in another service, this information can be used to train machine learning models
+to predict similar performance degradations in the root causi ng service, which could then be used
+to preemptively scale such service and avoid the performance d egradation to again propagate in
+future runs of an application. The above are just two out of many p ossible examples, deserving
+further investigation and opening a new research direction.
+REFERENCES
+[1] Pooja Aggarwal, Ajay Gupta, Prateeti Mohapatra, Seema N agar, Atri Mandal, Qing Wang, and Amitkumar M Paradkar.
+2020. Localization of Operational Faults in Cloud Applications by Mining Causal Dependencies in Logs using Golden
+Signals. In Service-Oriented Computing - ICSOC 2020 Workshops (Virtual). Springer International Publishing, Cham.
+[2] Leman Akoglu, Hanghang Tong, and Danai Koutra. 2015. Graph Bas ed Anomaly Detection and Description: A Survey.
+Data Min. Knowl. Discov. 29, 3 (May 2015), 626–688. https://doi.org/10.1007/s10618 -014-0365-y
+[3] Naomi S. Altman. 1992. An Introduction to Kernel and Nearest-N eighbor Nonparametric Regression. The American
+Statistician 46, 3 (1992), 175–185. https://doi.org/10.1080/00031305. 1992.10475879
+[4] Andrew Arnold, Yan Liu, and Naoki Abe. 2007. Temporal Causal M odeling with Graphical Granger Methods. In
+Proceedings of the 13th ACM SIGKDD International Conferenc e on Knowledge Discovery and Data Mining (San Jose,
+California, USA). ACM, New York, NY, USA, 66–75. https://doi.or g/10.1145/1281192.1281203
+[5] Vijay Arya, Karthikeyan Shanmugam, Pooja Aggarwal, Qing Wang, Prateeti Mohapatra, and Seema Nagar. 2021.
+Evaluation of Causal Inference Techniques for AIOps. In 8th ACM IKDD CODS and 26th COMAD (Bangalore, India).
+ACM, New York, NY, USA, 188–192. https://doi.org/10.1145/3 430984.3431027
+[6] Michèle Basseville and Igor V. Nikiforov. 1993. Detection of Abrupt Changes: Theory and Application . Prentice-Hall,
+Inc., USA.
+
+
+--- Página 32 ---
+
+32 J. Soldani and A. Brogi
+[7] Ivan Beschastnikh, Patty Wang, Yuriy Brun, and Michael D. Ernst. 2 016. Debugging Distributed Systems. Commun.
+ACM 59, 8 (July 2016), 32–37. https://doi.org/10.1145/2909480
+[8] Jasmin Bogatinovski, Sasho Nedelkoski, Jorge Cardoso, and Ode j Kao. 2020. Self-Supervised Anomaly Detection from
+Distributed Traces. In 2020 IEEE/ACM 13th International Conference on Utility and Cloud Computing (Leicester, UK).
+IEEE, New York, NY, USA, 342–347. https://doi.org/10.1109/ UCC48980.2020.00054
+[9] Alvaro Brandón, Marc Solé, Alberto Huélamo, David Solans, Ma ría S. Pérez, and Victor Muntés-Mulero. 2020. Graph-
+based root cause analysis for service-oriented and microservice arc hitectures. Journal of Systems and Software 159
+(2020), 110432. https://doi.org/10.1016/j.jss.2019.110 432
+[10] Leo Breiman. 2001. Random Forests. Mach. Learn. 45, 1 (2001), 5–32. https://doi.org/10.1023/A:1010933404 324
+[11] Antonio Brogi and Jacopo Soldani. 2020. Identifying Failure Causal ities in Multi-component Applications. In Software
+Engineering and Formal Methods (Tolouse, France), Javier Camara and Martin Steﬀen (Eds.). Spring er International
+Publishing, Cham, 226–235. https://doi.org/10.1007/978-3-0 30-57506-9_17
+[12] Cristian Calude and Giuseppe Longo. 2017. The Deluge of Spurio us Correlations in Big Data. Foundations of Science
+22 (2017), 595–612. Issue 3. https://doi.org/10.1007/s106 99-016-9489-4
+[13] Emmanuel J. Candès, Xiaodong Li, Yi Ma, and John Wright. 2009. Ro bust Principal Component Analysis?
+arXiv:0912.3599 [cs.SE]
+[14] Olivier Capp, Eric Moulines, and Tobias Ryden. 2010. Inference in Hidden Markov Models . Springer Publishing Com-
+pany, Inc., New York, NY, USA.
+[15] Jose Carrasco, Francisco Durán, and Ernesto Pimentel. 2020. Liv e migration of trans-cloud applications. Computer
+Standards & Interfaces 69 (2020), 103392. https://doi.org/10.1016/j.csi.2019.10 3392
+[16] Varun Chandola, Arindam Banerjee, and Vipin Kumar. 2009. Anomal y Detection: A Survey. ACM Comput. Surv. 41,
+3, Article 15 (July 2009), 58 pages. https://doi.org/10.1145 /1541880.1541882
+[17] Hongyang Chen, Pengfei Chen, and Guangba Yu. 2020. A Framework o f Virtual War Room and Matrix
+Sketch-Based Streaming Anomaly Detection for Microservice Syste ms. IEEE Access 8 (2020), 43413–43426.
+https://doi.org/10.1109/ACCESS.2020.2977464
+[18] Pengfei Chen, Yong Qi, and Di Hou. 2019. CauseInfer: Automated End-to-End Performance Diagnosis with Hi-
+erarchical Causality Graph in Cloud Environment. IEEE Trans. on Services Computing 12, 2 (2019), 214–230.
+https://doi.org/10.1109/TSC.2016.2607739
+[19] Pengfei Chen, Yong Qi, Pengfei Zheng, and Di Hou. 2014. CauseInfe r: Automatic and distributed perfor-
+mance diagnosis with hierarchical causality graph in large distributed systems. In IEEE INFOCOM 2014 -
+IEEE Conference on Computer Communications (Toronto, ON, Canada). IEEE, New York, NY, USA, 1887–1895.
+https://doi.org/10.1109/INFOCOM.2014.6848128
+[20] Ira Cohen, Steve Zhang, Moises Goldszmidt, Julie Symons, Terence Kelly, and Armando Fox. 2005. Capturing, Indexing,
+Clustering, and Retrieving System History. In Proceedings of the Twentieth ACM Symposium on Operating Sys tems
+Principles (Brighton, United Kingdom). ACM, New York, NY, USA, 105–118. https ://doi.org/10.1145/1095810.1095821
+[21] IBM Corporation. 2021. IBM Operations Analytics Predictive Insig hts. https://www.ibm.com/support/knowledgecenter/SSJQQ3
+(last accessed on May 27, 2021).
+[22] Qingfeng Du, Tiandi Xie, and Yu He. 2018. Anomaly Detection and Diagno sis for Container-Based Microservices
+with Performance Monitoring. In Algorithms and Architectures for Parallel Processing, Jaideep Vaidya and Jin Li (Eds.).
+Springer International Publishing, Cham, 560–572. https://doi.org/ 10.1007/978-3-030-05063-4_42
+[23] Yu Gan, Yanqi Zhang, Kelvin Hu, Dailun Cheng, Yuan He, Meghna Panc holi, and Christina Delimitrou. 2019. Seer:
+Leveraging Big Data to Navigate the Complexity of Performance Debugging in Cloud Microservices. In Proceedings of
+the Twenty-Fourth International Conference on Architectural Support for Programming Languages and Operating Systems
+(Providence, RI, USA). ACM, New York, NY, USA, 19–33. https:// doi.org/10.1145/3297858.3304004
+[24] Ian Goodfellow, Yoshua Bengio, and Aaron Courville. 2016. Deep Learning (1 ed.). MIT Press, Cambridge, MA, USA.
+[25] Zijie Guan, Jinjin Lin, and Pengfei Chen. 2019. On Anomaly Detection and Root Cause Analysis of Microservice
+Systems. In Service-Oriented Computing – ICSOC 2018 Workshops , Xiao Liu, Michael Mrissa, Liang Zhang, Djamal
+Benslimane, Aditya Ghose, Zhongjie Wang, Antonio Bucchiarone, Wei Zhang, Ying Zou, and Qi Yu (Eds.). Springer
+International Publishing, Cham, 465–469. https://doi.org/10.100 7/978-3-030-17642-6_45
+[26] Riccardo Guidotti, Anna Monreale, Salvatore Ruggieri, Franco Tu rini, Fosca Giannotti, and Dino Pedreschi. 2018. A
+Survey of Methods for Explaining Black Box Models. ACM Comput. Surv. 51, 5, Article 93 (Aug. 2018), 42 pages.
+https://doi.org/10.1145/3236009
+[27] Anton Gulenko, Florian Schmidt, Alexander Acker, Marcel Wal lschläger, Odej Kao, and Feng Liu. 2018. Detect-
+ing Anomalous Behavior of Black-Box Services Modeled with Distance- Based Online Clustering. In 2018 IEEE
+11th International Conference on Cloud Computing (San Francisco, CA, USA). IEEE, New York, NY, USA, 912–915.
+https://doi.org/10.1109/CLOUD.2018.00134
+
+
+--- Página 33 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 33
+[28] Xiaofeng Guo, Xin Peng, Hanzhang Wang, Wanxue Li, Huai Jiang, Dan Ding, Tao Xie, and Liangfei Su. 2020.
+Graph-Based Trace Analysis for Microservice Architecture Unders tanding and Problem Diagnosis. In Proceed-
+ings of the 28th ACM Joint Meeting on European Software Engin eering Conference and Symposium on the Foun-
+dations of Software Engineering (Virtual Event, USA) (ESEC/FSE 2020) . ACM, New York, NY, USA, 1387–1397.
+https://doi.org/10.1145/3368089.3417066
+[29] Hao Huang and Shiva Prasad Kasiviswanathan. 2015. Streaming Anoma ly Detection Using Randomized Matrix
+Sketching. Proceedings of the VLDB Endowment 9, 3 (Nov. 2015), 192–203. https://doi.org/10.14778/28505 83.2850593
+[30] Jez Humble and David Farley. 2010. Continuous Delivery: Reliable Software Releases Through Build, Test, and Deployment
+Automation. Addison-Wesley, Boston, MA, USA.
+[31] Istio Authors. 2020. Istio. https://istio.io (last accesse d on May 27, 2021).
+[32] Glen Jeh and Jennifer Widom. 2003. Scaling Personalized Web Searc h. In Proceedings of the 12th In-
+ternational Conference on World Wide Web (Budapest, Hungary). ACM, New York, NY, USA, 271–279.
+https://doi.org/10.1145/775152.775191
+[33] Tong Jia, Pengfei Chen, Lin Yang, Ying Li, Fanjing Meng, and Jingmin Xu. 2017 . An Approach for Anomaly Diagnosis
+Based on Hybrid Graph Model with Logs for Distributed Services. In2017 IEEE International Conference on Web Services
+(Honolulu, HI, USA). IEEE, New York, NY, USA, 25–32. https:// doi.org/10.1109/ICWS.2017.12
+[34] Tong Jia, Lin Yang, Pengfei Chen, Ying Li, Fanjing Meng, and Jingmin Xu. 2017 . LogSed: Anomaly Diagnosis through
+Mining Time-Weighted Control Flow Graph in Logs. In 2017 IEEE 10th International Conference on Cloud Computing
+(Honolulu, HI, USA). IEEE, New York, NY, USA, 447–455. https: //doi.org/10.1109/CLOUD.2017.64
+[35] Mingxu Jin, Aoran Lv, Yuanpeng Zhu, Zijiang Wen, Yubin Zhong, Zexin Zha o, Jiang Wu, Hejie Li, Hanheng He,
+and Fengyi Chen. 2020. An Anomaly Detection Algorithm for Microserv ice Architecture Based on Robust Principal
+Component Analysis. IEEE Access 8 (2020), 226397–226408. https://doi.org/10.1109/ACCESS .2020.3044610
+[36] George H. John and Pat Langley. 1995. Estimating Continuous Distr ibutions in Bayesian Classiﬁers. In Proceedings of
+the Eleventh Conference on Uncertainty in Artiﬁcial Intelligence (Montréal, Qué, Canada). Morgan Kaufmann Publishers
+Inc., San Francisco, CA, USA, 338–345.
+[37] Ian Jolliﬀe. 2011. Principal Component Analysis. In International Encyclopedia of Statistical Science , Miodrag Lovric
+(Ed.). Springer Berlin Heidelberg, Berlin, Heidelberg, 1094–1096 . https://doi.org/10.1007/978-3-642-04898-2_455
+[38] Myunghwan Kim, Roshan Sumbaly, and Sam Shah. 2013. Root Cau se Detection in a Service-Oriented Architecture.
+SIGMETRICS Perform. Eval. Rev. 41, 1 (June 2013), 93–104. https://doi.org/10.1145/2494232 .2465753
+[39] Diederik P. Kingma and Bam Jimmy. 2015. Adam: A Method for Stoch astic Optimization. In 3rd International Con-
+ference on Learning Representations (San Diego, CA, USA), Yoshua Bengio and Yann LeCun (Eds.). arXiv, Co rnell
+University, Ithaca, NY, USA. http://arxiv.org/abs/1412.6980
+[40] Nane Kratzke and Peter-Christian Quint. 2017. Understanding clou d-native applications after 10 years
+of cloud computing - A systematic mapping study. Journal of Systems and Software 126 (2017), 1–16.
+https://doi.org/10.1016/j.jss.2017.01.001
+[41] James Lewis and Martin Fowler. 2014. Microservices: a deﬁnition of this new architectural term. ThoughtWorks,
+https://martinfowler.com/articles/microservices.html (last accessed on May 27, 2021).
+[42] Jinjin Lin, Pengfei Chen, and Zibin Zheng. 2018. Microscope: Pinpoint Per formance Issues with Causal Graphs in
+Micro-service Environments. In Service-Oriented Computing, Claus Pahl, Maja Vukovic, Jianwei Yin, and Qi Yu (Eds.).
+Springer International Publishing, Cham, 3–20. https://doi.org/10. 1007/978-3-030-03596-9_1
+[43] Weilan Lin, Meng Ma, Disheng Pan, and Ping Wang. 2018. FacGraph: Freq uent Anomaly Correlation
+Graph Mining for Root Cause Diagnose in Micro-Service Architecture. In 2018 IEEE 37th International Per-
+formance Computing and Communications Conference (Orlando, FL, USA). IEEE, New York, NY, USA, 1–8.
+https://doi.org/10.1109/PCCC.2018.8711092
+[44] Dewei Liu, Chuan He, Xin Peng, Fan Lin, Chenxi Zhang, Shengfang Gong , Ziang Li, Jiayu Ou, and Zheshun Wu. 2021.
+MicroHECL: High-Eﬃcient Root Cause Localization in Large-Scale Mic roservice Systems. arXiv:2103.01782 [cs.SE]
+[45] Ping Liu, Haowen Xu, Qianyu Ouyang, Rui Jiao, Zhekang Chen, Shenglin Zhang, Jiahai Yang, Linlin Mo, Jice Zeng,
+Wenman Xue, and Dan Pei. 2020. Unsupervised Detection of Microservic e Trace Anomalies through Service-Level
+Deep Bayesian Networks. In 2020 IEEE 31st International Symposium on Software Reliabi lity Engineering (Coimbra,
+Portugal). IEEE, New York, NY, USA, 48–58. https://doi.org/ 10.1109/ISSRE5003.2020.00014
+[46] Vincenzo Lomonaco, Lorenzo Pellegrini, Andrea Cossu, Antonio Carta , Gabriele Graﬃeti, Tyler L. Hayes, Matthias De
+Lange, Marc Masana, Jary Pomponi, Gido van de Ven, Martin Mundt, Qi She , Keiland Cooper, Jeremy Forest, Eden Be-
+louadah, Simone Calderara, German Ignacio Parisi, Fabio Cuzzolin, And reas Tolias, Simone Scardapane, Luca Antiga,
+Subutai Amhad, Adrian Popescu, Christopher Kanan, Joost van de W eijer, Tinne Tuytelaars, Davide Bacciu, and Da-
+vide Maltoni. 2021. Avalanche: an End-to-End Library for Continual Lea rning. arXiv:2104.00405 [cs.SE]
+
+
+--- Página 34 ---
+
+34 J. Soldani and A. Brogi
+[47] Chen Luo, Jian-Guang Lou, Qingwei Lin, Qiang Fu, Rui Ding, Dongmei Zha ng, and Zhe Wang. 2014. Correlat-
+ing Events with Time Series for Incident Diagnosis. In Proceedings of the 20th ACM SIGKDD International Confer-
+ence on Knowledge Discovery and Data Mining (New York, New York, USA). ACM, New York, NY, USA, 1583–1592.
+https://doi.org/10.1145/2623330.2623374
+[48] Meng Ma, Weilan Lin, Disheng Pan, and Ping Wang. 2019. MS-Rank: Multi-M etric and Self-Adaptive Root Cause
+Diagnosis for Microservice Applications. In 2019 IEEE International Conference on Web Services (Milan, Italy). IEEE,
+New York, NY, USA, 60–67. https://doi.org/10.1109/ICWS.20 19.00022
+[49] Meng Ma, Weilan Lin, Disheng Pan, and Ping Wang. 2020. Self-Adaptive R oot Cause Diagnosis for Large-Scale
+Microservice Architecture. IEEE Trans. on Services Computing (2020), 1–1. https://doi.org/10.1109/TSC.2020.2993251
+[50] Meng Ma, Jingmin Xu, Yuan Wang, Pengfei Chen, Zonghua Zhang, and Ping W ang. 2020. AutoMAP: Diagnose Your
+Microservice-Based Web Applications Automatically. In Proceedings of The Web Conference 2020 (Taipei, Taiwan).
+ACM, New York, NY, USA, 246–258. https://doi.org/10.1145/3 366423.3380111
+[51] Leonardo Mariani, Cristina Monni, Mauro Pezzé, Oliviero Riganelli, and R ui Xin. 2018. Localizing Faults in Cloud
+Systems. In 2018 IEEE 11th International Conference on Software Testing, Veriﬁcation and Validation (Vasteras, Sweden).
+IEEE, New York, NY, USA, 262–273. https://doi.org/10.1109/ ICST.2018.00034
+[52] Leonardo Mariani, Mauro Pezzé, Oliviero Riganelli, and Rui Xin. 2020 . Predicting failures in multi-tier distributed
+systems. Journal of Systems and Software 161 (2020), 110464. https://doi.org/10.1016/j.jss.2019. 110464
+[53] Víctor Medel, Rafael Tolosana-Calasanz, José Ángel Banares , Unai Arronategui, and Omer F. Rana. 2018. Charac-
+terising resource management performance in Kubernetes. Computers & Electrical Engineering 68 (2018), 286–297.
+https://doi.org/10.1016/j.compeleceng.2018.03.041
+[54] Lun Meng, Feng Ji, Yao Sun, and Tao Wang. 2021. Detecting anomalies in microservices with execution trace com-
+parison. Future Generation Computer Systems 116 (2021), 291–301. https://doi.org/10.1016/j.future.2 020.10.040
+[55] Yuan Meng, Shenglin Zhang, Yongqian Sun, Ruru Zhang, Zhilong Hu, Yiy in Zhang, Chenyang Jia, Zhaogang
+Wang, and Dan Pei. 2020. Localizing Failure Root Causes in a Microservic e through Causality Inference. In 2020
+IEEE/ACM 28th International Symposium on Quality of Servic e (Hang Zhou, China). IEEE, New York, NY, USA, 1–10.
+https://doi.org/10.1109/IWQoS49365.2020.9213058
+[56] Haibo Mi, Huaimin Wang, Yangfan Zhou, Michael Rung-Tsong Lyu, and H ua Cai. 2013. Toward Fine-Grained, Un-
+supervised, Scalable Performance Diagnosis for Production Cloud Computing Systems. IEEE Trans. on Parallel and
+Distributed Systems 24, 6 (2013), 1245–1255. https://doi.org/10.1109/TPDS.20 13.21
+[57] Thomas M. Mitchell. 1997. Machine Learning (1 ed.). McGraw-Hill, Inc., USA.
+[58] Animesh Nandi, Atri Mandal, Shubham Atreja, Gargi B. Dasgupt a, and Subhrajit Bhattacharya. 2016. Anomaly De-
+tection Using Program Control Flow Graph Mining From Execution Logs. I n Proceedings of the 22nd ACM SIGKDD
+International Conference on Knowledge Discovery and Data M ining (San Francisco, California, USA). ACM, New York,
+NY, USA, 215–224. https://doi.org/10.1145/2939672.29397 12
+[59] Radford M. Neal. 1996. Bayesian Learning for Neural Networks (1 ed.). Springer-Verlag New York, New York, NY, USA.
+[60] Sasho Nedelkoski, Jorge Cardoso, and Odej Kao. 2019. Anomaly Detection and Classiﬁcation using Distributed Tracing
+and Deep Learning. In 2019 19th IEEE/ACM International Symposium on Cluster, Clo ud and Grid Computing (Larnaca,
+Cyprus). IEEE, New York, NY, USA, 241–250. https://doi.org/ 10.1109/CCGRID.2019.00038
+[61] Sasho Nedelkoski, Jorge Cardoso, and Odej Kao. 2019. Anoma ly Detection from System Tracing Data Using Multi-
+modal Deep Learning. In 2019 IEEE 12th International Conference on Cloud Computing (Milan, Italy). IEEE, New York,
+NY, USA, 179–186. https://doi.org/10.1109/CLOUD.2019.00 038
+[62] Hiep Nguyen, Zhiming Shen, Yongmin Tan, and Xiaohui Gu. 2013. FChain: T oward Black-Box Online Fault Localiza-
+tion for Cloud Systems. In 2013 IEEE 33rd International Conference on Distributed Com puting Systems (Philadelphia,
+PA, USA). IEEE, New York, NY, USA, 21–30. https://doi.org/10 .1109/ICDCS.2013.26
+[63] Hiep Nguyen, Yongmin Tan, and Xiaohui Gu. 2011. PAL: Propagation- Aware Anomaly Localization for Cloud
+Hosted Distributed Applications. In Managing Large-Scale Systems via the Analysis of System Log s and the Ap-
+plication of Machine Learning Techniques (Cascais, Portugal). ACM, New York, NY, USA, Article 1, 8 pages .
+https://doi.org/10.1145/2038633.2038634
+[64] Hanchuan Peng, Fuhui Long, and Chris Ding. 2005. Feature Select ion Based on Mutual Information: Criteria of
+Max-Dependency, Max-Relevance, and Min-Redundancy. IEEE Trans. Pattern Anal. Mach. Intell. 27, 8 (Aug. 2005),
+1226–1238. https://doi.org/10.1109/TPAMI.2005.159
+[65] Clark Glymour Peter Spirtes and Richard Scheines. 2000. Causation, Prediction, and Search (2nd ed.). MIT Press,
+Cambridge, MA, USA.
+[66] Teerat Pitakrat, Dušan Okanović, André van Hoorn, and Lars Gru nske. 2016. An Architecture-Aware Approach to
+Hierarchical Online Failure Prediction. In 2016 12th International ACM SIGSOFT Conference on Quality o f Software
+Architectures (Venice, Italy). IEEE, New York, NY, USA, 60–69. https://doi.o rg/10.1109/QoSA.2016.16
+
+
+--- Página 35 ---
+
+Anomaly Detection and Failure Root Cause Analysis in (Micro )Service-Based Cloud Applications 35
+[67] Teerat Pitakrat, Dušan Okanović, André van Hoorn, and Lars Gru nske. 2018. Hora: Architecture-aware online failure
+prediction. Journal of Systems and Software 137 (2018), 669–685. https://doi.org/10.1016/j.jss.2017 .02.041
+[68] Prometheus Authors. 2021. Prometheus: Monitoring System & Time Series Database. https://prometheus.io (last
+accessed on May 27, 2021).
+[69] Juan Qiu, Qingfeng Du, Kanglin Yin, Shuang-Li Zhang, and Chongshu Qian. 2020. A Causality Mining and Knowledge
+Graph Based Method of Root Cause Diagnosis for Performance Anomal y in Cloud Applications. Applied Sciences 10,
+6, Article 2166 (2020), 19 pages. https://doi.org/10.3390/a pp10062166
+[70] Davi de Castro Reis, Paulo B. Golgher, Alberto H. F. Laende r, and Altigran S. da Silva. 2004. Automatic Web News
+Extraction Using Tree Edit Distance. In Proceedings of the 13th International Conference on World Wide Web (New York,
+NY, USA). ACM, New York, NY, USA, 502–511. https://doi.org/1 0.1145/988672.988740
+[71] Danilo Jimenez Rezende and Shakir Mohamed. 2015. Variational Infer ence with Normalizing Flows. In Proceedings of
+the 32nd International Conference on International Conference on Machine Learning - Volume 37(Lille, France). JMLR.org,
+Microtome Publishing, Brookline, MA, USA, 1530–1538.
+[72] Chris Richardson. 2018. Microservices Patterns (1 ed.). Manning Publications, Shelter Island, NY, USA.
+[73] Neil J. Salking. 2010. Coeﬃcient of Variation. In Encyclopedia of Research Design (SAGE Research Methods) . SAGE
+Publications, Washington, DC, USA, 169–171. https://doi.org/10. 4135/9781412961288.n56
+[74] Jerome H. Saltzer and M. Frans Kaashoek. 2009. Principles of Computer System Design: An Introduction . Morgan
+Kaufmann Publishers Inc., San Francisco, CA, USA.
+[75] Areeg Samir and Claus Pahl. 2019. DLA: Detecting and Localizing A nomalies in Containerized Microservice Archi-
+tectures Using Markov Models. In 2019 7th International Conference on Future Internet of Thi ngs and Cloud (FiCloud)
+(Istanbul, Turkey). IEEE, New York, NY, USA, 205–213. https: //doi.org/10.1109/FiCloud.2019.00036
+[76] Bernhard Schölkopf, Christopher J. C. Burges, and Alexande r J. Smola (Eds.). 1999.Advances in Kernel Methods: Support
+Vector Learning. MIT Press, Cambridge, MA, USA.
+[77] Huasong Shan, Yuan Chen, Haifeng Liu, Yunpeng Zhang, Xiao Xiao, Xiaof eng He, Min Li, and Wei Ding. 2019. /u1D716-
+Diagnosis: Unsupervised and Real-Time Diagnosis of Small- Window Long-Ta il Latency in Large-Scale Microser-
+vice Platforms. In The World Wide Web Conference (San Francisco, CA, USA). ACM, New York, NY, USA, 3215–3222.
+https://doi.org/10.1145/3308558.3313653
+[78] David J. Sheskin. 2011. Handbook of Parametric and Nonparametric Statistical Procedures (5 ed.). Chapman & Hall/CRC,
+Taylor & Francis Group, Abingdon, UK.
+[79] Robert H. Shumway and David S. Stoﬀer. 2017. Time Series Analysis and Its Applications (4 ed.). Springer International
+Publishing, New York, NY, USA.
+[80] Alban Siﬀer, Pierre-Alain Fouque, Alexandre Termier, and Chr istine Largouet. 2017. Anomaly Detection
+in Streams with Extreme Value Theory. In Proceedings of the 23rd ACM SIGKDD International Conferenc e
+on Knowledge Discovery and Data Mining (Halifax, NS, Canada). ACM, New York, NY, USA, 1067–1075.
+https://doi.org/10.1145/3097983.3098144
+[81] Jacopo Soldani, Damian Andrew Tamburri, and Willem-Jan Van Den Heuvel. 2018. The pains and gains of
+microservices: A Systematic grey literature review. Journal of Systems and Software 146 (2018), 215 – 232.
+https://doi.org/10.1016/j.jss.2018.09.082
+[82] Marc Solé, Victor Muntés-Mulero, Annie I. Rana, and Giovani Estra da. 2017. Survey on Models and Techniques for
+Root-Cause Analysis. arXiv:1701.08546 [cs.AI]
+[83] Malgorzata Steinder and Adarshpal S. Sethi. 2004. A survey o f fault localization techniques in computer networks.
+Science of Computer Programming 53, 2 (2004), 165–194. https://doi.org/10.1016/j.scico.20 04.01.010
+[84] Jörg Thalheim, Antonio Rodrigues, Istemi Ekin Akkus, Pramod B hatotia, Ruichuan Chen, Bimal Viswanath, Lei Jiao,
+and Christof Fetzer. 2017. Sieve: Actionable Insights from Monitored Metrics in Distributed Systems. In Proceed-
+ings of the 18th ACM/IFIP/USENIX Middleware Conference (Las Vegas, Nevada). ACM, New York, NY, USA, 14–27.
+https://doi.org/10.1145/3135974.3135977
+[85] Andre van Hoorn. 2014. Model-Driven Online Capacity Management for Component-Ba sed Software Systems . Ph.D.
+Dissertation. Faculty of Engineering, Kiel University, Kiel, Germany.
+[86] Lingzhi Wang, Nengwen Zhao, Junjie Chen, Pinnong Li, Wenchi Zhang, and Ka ixin Sui. 2020. Root-Cause Metric
+Location for Microservice Systems via Log Anomaly Detection. In 2020 IEEE International Conference on Web Services
+(ICWS) (Beijing, China). IEEE, New York, NY, USA, 142–150. https://doi.o rg/10.1109/ICWS49710.2020.00026
+[87] Ping Wang, Jingmin Xu, Meng Ma, Weilan Lin, Disheng Pan, Yuan Wang, and Peng fei Chen. 2018.
+CloudRanger: Root Cause Identiﬁcation for Cloud Native Systems. In 2018 18th IEEE/ACM International Sym-
+posium on Cluster, Cloud and Grid Computing (Washington, DC, USA). IEEE, New York, NY, USA, 492–502.
+https://doi.org/10.1109/CCGRID.2018.00076
+[88] Tao Wang, Wenbo Zhang, Jiwei Xu, and Zeyu Gu. 2020. Workﬂow-Aware Automatic Fault Diagnosis for Microservice-
+Based Applications With Statistics. IEEE Trans. on Network and Service Management 17, 4 (2020), 2350–2363.
+
+
+--- Página 36 ---
+
+36 J. Soldani and A. Brogi
+https://doi.org/10.1109/TNSM.2020.3022028
+[89] Eric W. Wong, Ruizhi Gao, Yihao Li, Rui Abreu, and Franz Wotawa. 2 016. A Survey on Software Fault Localization.
+IEEE Trans. on Software Engineering 42, 8 (2016), 707–740. https://doi.org/10.1109/TSE.2016. 2521368
+[90] Li Wu, Jasmin Bogatinovski, Sasho Nedelkoski, Johan Tordsso n, and Odej Kao. 2020. Performance Diagnosis in Cloud
+Microservices using Deep Learning. In Service-Oriented Computing - ICSOC 2020 Workshops (Virtual). Springer Inter-
+national Publishing, Cham.
+[91] Li Wu, Johan Tordsson, Erik Elmroth, and Odej Kao. 2020. Micr oRCA: Root Cause Localization of Performance Issues
+in Microservices. In NOMS 2020 - 2020 IEEE/IFIP Network Operations and Management Symposium (Budapest, Hungary).
+IEEE, New York, NY, USA, 1–9. https://doi.org/10.1109/NOMS 47738.2020.9110353
+[92] Jingmin Xu, Yuan Wang, Pengfei Chen, and Ping Wang. 2017. Lightweight and Adaptive Service API Performance
+Monitoring in Highly Dynamic Cloud Environment. In2017 IEEE International Conference on Services Computing (SCC)
+(Philadelphia, PA, USA). IEEE, Honolulu, HI, USA, 35–43. https ://doi.org/10.1109/SCC.2017.80
+[93] Xiuhuan Zang, Wei Chen, Jing Zou, Sheng Zhou, Huang Lisong, and Liang R uigang. 2018. A Fault Diagnosis
+Method for Microservices Based on Multi-Factor Self-Adaptive H eartbeat Detection Algorithm. In 2018 2nd IEEE
+Conference on Energy Internet and Energy System Integratio n (EI2) (Beijing, China). IEEE, New York, NY, USA, 1–6.
+https://doi.org/10.1109/EI2.2018.8582217
+[94] Tian Zhang, Raghu Ramakrishnan, and Miron Livny. 1996. BIRCH: An E ﬃcient Data Clustering Method for Very
+Large Databases. In Proceedings of the 1996 ACM SIGMOD International Conferenc e on Management of Data (Montreal,
+Quebec, Canada). ACM, New York, NY, USA, 103–114. https://do i.org/10.1145/233269.233324
+[95] Xiang Zhou, Xin Peng, Tao Xie, Jun Sun, Chao Ji, Wenhai Li, and Dan Ding. 2019. Delta Debug-
+ging Microservice Systems with Parallel Optimization. IEEE Trans. on Services Computing (2019), 1–1.
+https://doi.org/10.1109/TSC.2019.2919823
+[96] Xiang Zhou, Xin Peng, Tao Xie, Jun Sun, Chao Ji, Wenhai Li, and Dan Ding. 2021. Fault Analysis and Debugging of
+Microservice Systems: Industrial Survey, Benchmark System, and Empirical Study. IEEE Trans. on Software Engineering
+47, 2 (2021), 243–260. https://doi.org/10.1109/TSE.2018. 2887384
+[97] Xiang Zhou, Xin Peng, Tao Xie, Jun Sun, Chao Ji, Dewei Liu, Qilin Xiang, and Chuan He. 2019. Latent Error Prediction
+and Fault Localization for Microservice Applications by Learning from S ystem Trace Logs. In Proceedings of the 2019
+27th ACM Joint Meeting on European Software Engineering Con ference and Symposium on the Foundations of Software
+Engineering (Tallinn, Estonia). ACM, New York, NY, USA, 683–694. https://doi. org/10.1145/3338906.3338961

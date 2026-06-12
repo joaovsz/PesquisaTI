@@ -1,0 +1,2348 @@
+--- Página 1 ---
+
+Noname manuscript No.
+(will be inserted by the editor)
+Applying Model-Driven Engineering to Stimulate the
+Adoption of DevOps Processes in Small and Medium-Sized
+Development Organizations
+The Case for Microservice Architecture
+Jonas Sorgalla* · Philip Wizenty · Florian Rademacher · Sabine
+Sachweh · Albert Zündorf
+Received: date / Accepted: date
+Abstract
+Purpose: Microservice Architecture (MSA) denotes an
+increasingly popular architectural style in which busi-
+ness capabilities are wrapped into autonomously de-
+velopable and deployable software components called
+microservices. Microservice applications are developed
+by multiple DevOps teams each owning one or more
+services. In this article, we explore the state of how
+DevOps teams in small and medium-sized organiza-
+tions (SMOs) cope with MSA and how they can be
+supported.
+Methods: We show through a secondary analysis of an
+exploratory interview study comprising six cases, that
+Attention. This is a preprint draft version.
+J. Sorgalla*
+IDiAL Institute, University of Applied Sciences and Arts Dort-
+mund, Otto-Hahn-Straße 27, 44227 Dortmund, Germany
+E-mail: jonas.sorgalla@fh-dortmund.de
+ORCiD: 0000-0002-7532-7767
+P. Wizenty
+IDiAL Institute, University of Applied Sciences and Arts Dort-
+mund, Otto-Hahn-Straße 27, 44227 Dortmund, Germany
+E-mail: philip.wizenty@fh-dortmund.de
+ORCiD: 0000-0002-3588-5174
+F. Rademacher
+IDiAL Institute, University of Applied Sciences and Arts Dort-
+mund, Otto-Hahn-Straße 27, 44227 Dortmund, Germany
+E-mail: ﬂorian.rademacher@fh-dortmund.de
+ORCiD: 0000-0003-0784-9245
+S. Sachweh
+IDiAL Institute, University of Applied Sciences and Arts Dort-
+mund, Otto-Hahn-Straße 27, 44227 Dortmund, Germany
+E-mail: sabine.sachweh@fh-dortmund.de
+A. Zündorf
+Department of Computer Science and Electrical Engineering,
+University of Kassel, Wilhelmshöher Allee 73, 34121 Kassel, Ger-
+many
+E-mail: zuendorf@uni-kassel.de
+the organizational and technological complexity result-
+ing from MSA poses particular challenges for small and
+medium-sized organizations (SMOs). We apply Model-
+Driven Engineering to address these challenges.
+Results: As results of the second analysis, we identify
+the challenge areas of building and maintaining a com-
+mon architectural understanding, and dealing with de-
+ployment technologies. To support DevOps teams of
+SMOs in coping with these challenges, we present a
+model-driven workﬂow based on LEMMA—the Lan-
+guage Ecosystem for Modeling Microservice Architec-
+ture. To implement the workﬂow, we extend LEMMA
+with the functionality to (i) generate models from API
+documentation; (ii) reference remote models owned by
+other teams; (iii) generate deployment speciﬁcations;
+and (iv) generate a visual representation of the overall
+architecture.
+Conclusion: Wevalidatethemodel-drivenworkﬂowand
+our extensions to LEMMA through a case study show-
+ing that the added functionality to LEMMA can bring
+eﬃciency gains for DevOps teams. To develop best
+practices for applying our workﬂow to maximize eﬃ-
+ciency in SMOs, we plan to conduct more empirical
+research in the ﬁeld in the future.
+Keywords DevOps, Microservice Architecture,
+Development Process, Model-driven Engineering
+1 Introduction
+Microservice Architecture (MSA) is a novel architec-
+tural style for service-based software systems with a
+strong focus on loose functional, technical, and organi-
+zational coupling of services [53]. In a microservice ar-
+chitecture, services are tailored to distinct business ca-
+pabilities and executed as independent processes. The
+arXiv:2107.12425v1  [cs.SE]  26 Jul 2021
+
+
+--- Página 2 ---
+
+2 Sorgalla et al.
+adoption of MSA is expected to increase an applica-
+tion’s scalability, maintainability, and reliability [53]. It
+is frequently employed to decompose monolithic appli-
+cations for which such quality attributes are of critical
+scale [8].
+MSA fosters the adoption of DevOps practices, be-
+cause it promotes to (i) bundle microservices in self-
+contained deployment units for continuous delivery;
+and (ii) delegate responsibility for a microservice to
+a single team being composed of members with het-
+erogeneous professional backgrounds [3,52]. Conway’s
+Law [14] is a determining factor in DevOps-based MSA
+engineering. It states that the communication structure
+of a system reﬂects the structure of its development or-
+ganization. Thus, in order to achieve loose coupling and
+autonomy of microservices, it is also crucial to divide
+the responsibility for microservices’ development and
+deployment between autonomous DevOps teams [52].
+As a result, MSA engineering leads to a distributed de-
+velopment process, in which several teams create coher-
+ent services of the same software system in parallel.
+While various larger enterprises like Netﬂix1, Spo-
+tify2, or Zalando3 regularly report about their success-
+ful adoption of MSA, there are only a small number
+of experience reports (e.g., [11]) about how microser-
+vices combined with DevOps can be successfully imple-
+mented in small and medium-sized development organi-
+zations (SMOs) with less than 100 developers involved.
+Such SMOs typically do not have suﬃcient resources to
+directly apply large-scale process models such as Scrum
+at Scale [13,76] in terms of employees, knowledge, and
+experience.
+To support SMOs in bridging the gap between avail-
+able resources and required eﬀort for a successful adop-
+tion of DevOps-based MSA engineering, we (i) inves-
+tigate the characteristics of small- and medium-scale
+microservice development processes; and (ii) propose
+means to reduce complexity and increase productivity
+in DevOps-based MSA engineering within SMOs. More
+precisely, the contributions of our article are threefold.
+First, we identify challenges of SMOs in DevOps-based
+MSA engineering by analyzing a data set of an ex-
+ploratory qualitative study and linking it with exist-
+ing empirical knowledge. Second, we employ Model-
+driven Engineering (MDE) [12] to introduce a work-
+ﬂow for coping with the previously identiﬁed challenges
+in DevOps-based MSA engineering for SMOs. Third,
+we present and validate extensions to LEMMA (Lan-
+guage Ecosystem for Modeling Microservice Architec-
+ture), which is a set of Eclipse-based modeling lan-
+1https://netflix.github.io
+2https://labs.spotify.com
+3https://opensource.zalando.com
+guages and model transformations for MSA engineer-
+ing [62] enabling sophisticated modeling support for the
+workﬂow.
+The remainder of this article is organized as follows.
+In Sect. 2, we describe in detail the microservice archi-
+tecture style particularly related to the design, devel-
+opment, and operation stages. In addition, we explain
+organizational aspects that result from the use of mi-
+croservices. Section 3 illustrates LEMMA as a set of
+modeling languages and tools that address the MDE
+of MSA. In Sect. 4, we analyze a dataset based on an
+exploratory interview study in SMOs to identify chal-
+lenging areas in engineering MSA for DevOps teams
+in SMOs. Based on these challenge areas, we present
+a model-driven workﬂow in Sect. 6 and describe the
+extensions of LEMMA in order to support the work-
+ﬂow. In this regard, Subsect. 6.2 present means to de-
+rive LEMMA models from API documentation, Sub-
+sect. 6.3 presents extensions to the LEMMA languages
+in order to assemble individual microservice models,
+Subsect. 6.4 describes additions to create a visual repre-
+sentation of microservice models, Subsect. 6.5 presents
+means to specify deployment infrastructure, and Sub-
+sect. 6.6 elaborates on the ability to generate infrastruc-
+ture code. We validate our contributions to LEMMA in
+Sect. 7. Section 8 discusses the model-driven workﬂow
+and LEMMA components towards the application in
+DevOps teams of SMOs. We present related research in
+Sect. 9. The article ends with a conclusion and outlook
+on future work in Sect. 10.
+2 Background
+ThissectionprovidesbackgroundontheMSAapproach
+and its relation towards the DevOps paradigm. It de-
+tails special characteristics in the design, development,
+operation, and organization of microservice architec-
+tures and their realization.
+2.1 General
+MSA is a novel approach towards the design, devel-
+opment, and operation of service-based software sys-
+tems [53]. Therefore, MSA promotes to decompose the
+architecture of complex software systems intoservices,
+i.e., loosely coupled software components that interact
+bymeansofpredeﬁnedinterfacesandarecomposableto
+synergistically realize coarse-grained business logic [24].
+Compared to other approaches for architecting ser-
+vice-basedsoftwaresystems,e.g.,SOA[24],MSAputsa
+strong emphasis onservice-speciﬁc independence. This
+
+
+--- Página 3 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 3
+independencedistinguishesMSAfromotherapproaches
+w.r.t. the following features [53,52,63]:
+–Each microservice in a microservice architectures fo-
+cuses on the provisioning of a single distinct capa-
+bility for functional or infrastructure purposes.
+–A microservice is independent from all other archi-
+tecture components regarding its implementation,
+data management, testing, deployment, and opera-
+tion.
+–A microservice is fully responsible for all aspects re-
+lated to its interaction with other architecture com-
+ponents, ranging from the determination of commu-
+nication protocols over data and format conversions
+to failure handling.
+–Exactly one team is responsible for a microservice
+and has full accountability for its services’ design,
+development, and deployment.
+Starting from the above features, the adoption of
+MSA may introduce increases in quality attributes [38]
+such as (i) scalability, as it is possible to purposefully
+run new instances of microservices covering strongly de-
+manded functionality; (ii) maintainability, as microser-
+vices are seamlessly replaceable with alternative imple-
+mentations; and (iii) reliability, as it delegates responsi-
+bility for robustness and resilience to microservices [53,
+18,19]. Additionally, MSA fosters DevOps and agile
+development, because its single-team ownership calls
+for heterogeneous team composition and microservices’
+constrained scope fosters their evolvability [79,16].
+Despite its potential for positively impacting the
+aforementioned features of a software architecture and
+its implementation, MSA also introduces complexity
+both to development processes and operation [16,78,
+72]. Consequently, practitioners in SMOs perceive the
+successful adoption of MSA as complex [8]. Challenges
+that must be addressed in MSA adoption are spread
+across all stages in the engineering process, and thus
+concern the design of the architecture, its development
+and operation. Furthermore, MSA imposes additional
+demands on the organization of the engineering pro-
+cess.
+2.2 Design Stage
+A frequent design challenge in MSA engineering con-
+cerns the decomposition of an application domain into
+microservices that each have a suitablefunctional gran-
+ularity [31,72]. Too coarse-grained microservice capa-
+bilities neglect the aforementioned beneﬁts of MSA in
+terms of service-speciﬁc independence. Too ﬁne-grained
+microservices, on the other hand, may require an inef-
+ﬁciently high amount of communication and thus net-
+work traﬃc at runtime [45]. Although there exist ap-
+proaches such as Domain-driven Design (DDD) [25] to
+support in the systematic decomposition and granular-
+ity determination of a microservice architecture [53],
+their perceived complexity hampers widespread adop-
+tion in practice [27,8].
+An additional speciﬁc in microservice design stems
+from MSA’s omission of explicitservice contracts[56].
+By contrast to SOA, MSA considers the API of a
+microservice its implicit contract [84], thereby dele-
+gating concerns in API management, e.g., API ver-
+sioning to microservices [72]. Consequently, microser-
+vices must ensure their compatibility with possible con-
+sumers and also inform them about possible interac-
+tion requirements. Furthermore, implicit microservice
+contracts foster ad hoc communication, which increases
+runtime complexity and the occurrence of cyclic inter-
+action relationships [77].
+2.3 Development Stage
+By contrast to monolithic applications, which rely on
+a holistic, yet vendor-dependent technology stack [18],
+microservice architectures fostertechnology heterogene-
+ity [53]. Speciﬁcally, due to the increase in service-
+speciﬁc independence, each microservice may employ
+those technologies that best ﬁt a certain capability.
+Typical technology variation points[59] comprise pro-
+gramming languages, databases, communication pro-
+tocols, and data formats. However, technology het-
+erogeneity imposes a greater risk for technical debt,
+additional maintainability costs, and steeper learning
+curves, particularly for new members of a microservice
+team [77].
+2.4 Operation Stage
+MSA usually requires a sophisticated deployment and
+operation infrastructure consisting of, e.g., continuous
+delivery systems, a basic container technology and or-
+chestration platform, to cope with MSA’s emphasis of
+maintainability and reliability [79]. In addition, mi-
+croservices often rely on further infrastructure compo-
+nentssuchasservicediscoveries,APIgateways,ormon-
+itoring solutions [4], which lead to additional adminis-
+trationandmaintenanceeﬀort.Consequently,microser-
+vice operation involves a variety of diﬀerent technical
+components, thereby resulting in a signiﬁcant complex-
+ity increase compared to monolithic applications [72].
+Furthermore, technology heterogeneity also con-
+cerns microservice operation w.r.t. technology varia-
+tionpointslikedeploymentandinfrastructuretechnolo-
+
+
+--- Página 4 ---
+
+4 Sorgalla et al.
+gies [59]. Particularly the latter also involve indepen-
+dent decision-making by microservice teams. For ex-
+ample, there exist infrastructure technologies, e.g., to
+increase performance or resilience, which directly focus
+on a microservice [4]. Hence, teams are basically free
+to decide for suitable solutions based on diﬀerent cri-
+teria such as compatibility with existing microservice
+implementations or available experience.
+2.5 Organizational Aspects
+The use of MSA requires a compatible organizational
+structure, i.e., following Conway’s law, a structure that
+corresponds to the communication principle of mi-
+croservices. This results in the necessity of using sepa-
+rate teams, each of which is fully responsible for one or
+more services (cf. Subsect. 2.1). The requirement that
+a team should cover the entire software lifecycle of its
+microservices automatically leads to the need for cross-
+functional teams. In order to ensure collaboration be-
+tween teams, large companies such as Netﬂix or Spotify
+usually use established large-scale agile process mod-
+els [17], e.g., the Scaled Agile Framework (SAFe) [65],
+Scrum at Scale [76], or the Spotify Model [70]. Estab-
+lishing such a form of organization and to establishor-
+ganizational alignmentmay require upfront eﬀorts [53].
+Thus, MSA fosters DevOps practices, which can re-
+sult in lowered cost and accelerate the pace of product
+increments [52]. To this end, it is critical to foster a
+collaborative culture within and across teams to pro-
+mote integration and collaboration among team mem-
+bers with diﬀerent professional backgrounds [48].
+A key enabler of a collaborative culture is the exten-
+sive automation of manual tasks to prevent the mani-
+festation of inter-team and extra-team silos [48]. Specif-
+ically, it relieves people from personal accountability
+for a task and may thus help in reducing existing an-
+imosities of team members with diﬀerent professional
+backgrounds [44].
+Another pillar of a collaborative culture isknowl-
+edge sharing following established formats and guide-
+lines [48]. It aims to mitigate the occurrence of insuﬃ-
+cient communication, which can be an impediment in
+both MSA and DevOps [16,64].
+3 Language Ecosystem for Modeling
+Microservice Architecture
+In our previous works we developed LEMMA [59,62].
+LEMMA is a set of Eclipse-based modeling languages
+and model transformations that aims to mitigate the
+challenges in MSA engineering (cf. Sect. 2) by means of
+Model-driven Engineering (MDE) [12].
+To this end, LEMMA refers to the notion ofarchi-
+tecture viewpoint[39] to support stakeholders in MSA
+engineering in organizing and expressing their concerns
+towardsamicroservicearchitectureunderdevelopment.
+More speciﬁcally, LEMMA clusters four viewpoints on
+microservice architectures. Each viewpoint targets at
+least one stakeholder group in MSA engineering, and
+comprises one or more stakeholder-oriented modeling
+languages.
+The modeling languages enable the construction of
+microservice architecture models and their composi-
+tion by means of an import mechanism. As a result,
+LEMMA allows reasoning about coherent parts of a
+microservice architecture [39], e.g., to assess quality at-
+tributes and technical debt of microservices [61] or per-
+form DevOps-oriented code generation [60].
+The following paragraphs summarize LEMMA’s ap-
+proach to microservice architecture model construction
+and processing.
+3.1 Microservice Architecture Model Construction
+Figure 1 provides an overview of LEMMA’s modeling
+languages, their compositional dependencies and the
+addressed stakeholders in MSA engineering.
+LEMMA’s Domain Data Modeling Language [62]
+allows model construction in the context of thedomain
+viewpoint on a microservice architecture. Therefore, it
+addresses the concerns of domain experts and microser-
+vicedevelopers.First,thelanguageaimstomitigatethe
+complexity of DDD (cf. Sect. 2) by deﬁning a minimal
+set of modeling concepts for the construction of do-
+main concepts, i.e., data structures and list types, and
+the assignment of DDD patterns, e.g., Entity or Value
+Object[25].Additionally,itintegratesvalidationstoen-
+sure the semantically correct usage of the patterns. Sec-
+ond, the language considers underspeciﬁcation in DDD-
+baseddomainmodelconstruction[58],therebyfacilitat-
+ing model construction for domain experts. However,
+microservice developers may later resolve underspec-
+iﬁcation to enable automated model processing [60].
+All other LEMMA modeling languages depend on the
+Domain Data Modeling Language (cf. Fig. 1) because
+it provides them with a Java-aligned type system [62]
+given Java’s predominance in service programming [66,
+8].
+LEMMA’s Service Modeling Language [62] ad-
+dresses the concerns of microservice developers
+(cf. Fig. 1) in theservice viewpointon a microservice ar-
+chitecture. One goal of the Service Modeling Language
+
+
+--- Página 5 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 5
+Figure 1 Overview of LEMMA’s modeling languages, their compositional dependencies and addressed stakeholders. Arrow semantics
+follow those of UML for dependency speciﬁcations [54].
+istomaketheAPIsofmicroservicesexplicit(cf.Sect.2)
+but keeping their deﬁnition as concise as possible based
+on built-in language primitives. That is, the language
+provides developers with targeted modeling concepts
+for the deﬁnition of microservices, their interfaces, op-
+erations and endpoints. LEMMA service models may
+import LEMMA domain models to identify the respon-
+sibility of a microservice for a certain portion of the
+application domain [53] and type operation parameters
+with domain concepts.
+LEMMA’s Technology Modeling Language [59] con-
+siders technology to constitute a dedicated architec-
+ture viewpoint [37] that frames the concerns of tech-
+nology-savvy stakeholders in MSA engineering, i.e., mi-
+croservice developers and operators (cf. Fig. 1). The
+Technology Modeling Language enables those stake-
+holder groups to construct and apply technology mod-
+els. A LEMMA technology model modularizes infor-
+mation targeting a certain technology relevant to mi-
+croservice development and operation, e.g., program-
+ming languages, software frameworks, or deployment
+technologies. Furthermore, it integrates a generic meta-
+data mechanism based ontechnology aspects[59]. Tech-
+nology aspects may, for example, cover annotations
+of software frameworks. LEMMA service and opera-
+tion models depend on LEMMA technology models
+(cf. Fig. 1) and import them to apply the contained
+technology information to, e.g., modeled microservices
+and containers. In particular, LEMMA’s Technology
+Modeling Language aims to cope with technology het-
+erogeneity in MSA engineering (cf. Sect. 2) by making
+technology decisions explicit [73].
+LEMMA’s Operation Modeling Language [62]
+addresses the concerns of microservice operators
+(cf. Fig. 1) w.r.t. theoperation viewpointin MSA en-
+gineering. To this end, the language integrates prim-
+itives for the concise modeling of microservice con-
+tainers, infrastructure nodes, and technology-speciﬁc
+conﬁguration. To model the deployment of microser-
+vices, LEMMA operation models import LEMMA ser-
+vice models and assign modeled microservices to con-
+tainers. Additionally, it is possible to express the de-
+pendency of containers on infrastructure nodes such as
+service discoveries or API gateways [4]. By providing
+microservice operators with a dedicated modeling lan-
+guage we aim to cope with operation challenges in MSA
+engineering (cf. Sect. 2). First, the Operation Modeling
+Language deﬁnes a uniﬁed syntax for the modeling of
+heterogeneous operation nodes of a microservice archi-
+tecture. Second, it is ﬂexibly extensible with support for
+operation technologies, e.g., for microservice monitor-
+ing or security, leveraging LEMMA technology models
+(cf. Fig. 1). Third, operation models may import other
+operation models, e.g., to compose the models of diﬀer-
+ent microservice teams to centralize speciﬁcation and
+maintenance of shared infrastructure components such
+as service discoveries and API gateways.
+3.2 Microservice Architecture Model Processing
+LEMMA relies on the notion of intermediate model
+representation [40] to facilitate the processing of con-
+structed models. To this end, LEMMA integrates a
+set ofintermediate metamodelsand intermediate model
+transformations. The intermediate metamodels deﬁne
+the concepts to which the elements of an intermediate
+model for a LEMMA model conform. An intermediate
+model transformation is then responsible for the auto-
+mated derivation of an intermediate model from a given
+input LEMMA model.
+This approach to model processing yields several
+beneﬁts.First,intermediatemetamodelsdecouplemod-
+eling languages from model processors. Consequently,
+languages can evolve independently from processors as
+long as the intermediate metamodels remain stable.
+For example, it becomes possible to introduce syntactic
+sugar in the form of additional shorthand notations for
+language constructs. Second, intermediate metamodels
+enable to incorporate language semantics into interme-
+
+
+--- Página 6 ---
+
+6 Sorgalla et al.
+diate models so that model processors need not antic-
+ipate them. For instance, LEMMA allows modeling of
+default protocols for communication types within tech-
+nology models. In case a service model does not explic-
+itly determine a protocol, e.g., for a microservice, the
+default protocol of the service’s technology model ap-
+pliesimplicitly.Theintermediatetransformation,which
+converts a service model into its intermediate repre-
+sentation, makes the default protocol explicit. Thus,
+model processors can directly rely on this information
+and need not determine the eﬀective protocol for a mi-
+croservice themselves.
+Next to intermediate model representations,
+LEMMA also provides a model processing framework4,
+which facilitates the implementation of Java-based
+model processors, e.g., for microservice developers
+without a strong background in MDE. To this end,
+the framework leverages the Inversion of Control
+(IoC) design approach [41], and its realization based
+on the Abstract Class pattern [71] and Java anno-
+tations [29]. In addition, the framework implements
+the Phased Construction model transformation design
+pattern [46]. That is, the framework consists of several
+phases including phases for model validation and code
+generation. To implement a phase as part of a model
+processor, developers need to provide an implemen-
+tation of a corresponding abstract framework class,
+e.g., AbstractCodeGenerationModule, and augment
+the implementation with a phase-speciﬁc annotation,
+e.g., @CodeGenerationModule. At runtime, model
+processors pass control over the program ﬂow to the
+framework. The framework will then (i) parse all given
+intermediate LEMMA models; (ii) transform them into
+object graphs, which abstract from a concrete model-
+ing technology; and (iii) invoke the processor-speciﬁc
+phase implementations with the object graphs. As a
+result, the added complexities of MDE w.r.t. model
+parsing and the construction of Abstract Syntax Trees
+as instantiations of language metamodels [12] remain
+opaque for model processor developers. Moreover,
+LEMMA’s model processing framework provides
+means to develop model processors as standalone
+executable Java applications. This characteristic is
+crucial for the integration of model processors into
+continuous integration pipelines [42], which constitute
+a component in DevOps-based MSA engineering [5,8].
+Figure 2 illustrates the interplay of intermediate
+modeltransformations,andtheimplementationandex-
+ecution of model processors with LEMMA.
+Figure 2 comprises two compartments.
+4https://github.com/SeelabFhdo/lemma/tree/master/de.
+fhdo.lemma.model_processing
+The ﬁrst compartment shows the structure of in-
+termediate model transformations with LEMMA based
+on the example of a service model constructed with
+LEMMA’s Service Modeling Language. The service
+model imports a variety of domain models and tech-
+nology models constructed with LEMMA’s Domain
+Data Modeling Language and Technology Modeling
+Language, respectively. As a preparatory step, the ser-
+vice model is transformed into its intermediate rep-
+resentation by means of LEMMA’s Intermediate Ser-
+vice Model Transformation. Similarly, each imported
+domain model is transformed into a corresponding in-
+termediate domain model leveraging LEMMA’s Inter-
+mediate Domain Model Transformation. To this end,
+the transformation algorithm restores the existing im-
+port relationships between service models and domain
+models for their derived intermediate representations.
+However, the algorithm does not invoke intermediate
+transformations on technology models imported by ser-
+vice models. Instead, the applied technology informa-
+tion becomes part of intermediate service models so
+that model processors can directly access them. There-
+fore, LEMMA treats technology models and model pro-
+cessors as conceptual unities, i.e., a model processor for
+a certain technology must be aware of the semantics
+of the elements in its technology model and be capa-
+ble in interpreting their application, e.g., within service
+models.
+The second compartment of Fig. 2 concerns model
+processing. A LEMMA model processor constitutes
+an implementation conform to LEMMA’s model pro-
+cessing framework, which thus provides the processor
+with capabilities for model parsing and phase-oriented
+model processing. Typical results from processing ser-
+vice models comprise (i) executable microservice code;
+(ii) shareable API speciﬁcations, e.g., based on Ope-
+nAPI5; (iii) event schemata, e.g., for Apache Avro6; and
+(iv) measures of static complexity and cohesion metrics
+applicable to MSA [36,2,34,23,7].
+4 DevOps-Related Challenges in Microservice
+Architecture Engineering of SMOs
+In this section, we present an empirical analysis of mi-
+croservice development processes (cf. Subsect. 2.5) in
+SMOs with the goal of identifying SMO-speciﬁc chal-
+lenges in microservice engineering. For this purpose, we
+perform a secondary analysis [35] of transcribed qual-
+itative interviews from one of our previous works [74].
+While the initial analysis of the data through inductive
+5http://spec.openapis.org/oas/v3.1.0
+6https://avro.apache.org
+
+
+--- Página 7 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 7
+Figure 2 Example for the interplay of LEMMA’s intermediate model transformations and model processors based on its model
+processing framework.
+open coding, our secondary analytical procedure specif-
+ically aims to identify challenges and obstacles during
+the development process.
+4.1 Study Design
+The study from which the dataset emerged is a as a
+comparative multi-case study [83]. The aim of the study
+was to gain exploratory insights into the development
+processes of SMOs. To this end, in-depth interviews
+were conducted on-site in 2019 with ﬁve software ar-
+chitects, each from a diﬀerent company, and afterwards
+transcribed. The interviews were conducted in a semi-
+structured manner and covered the areas of (i) applied
+development process; (ii) daily routines; (iii) meeting
+formats; (iv) tools; (v) documentation; and (vi) knowl-
+edge management. Participants were recruited from ex-
+isting contacts of our research group to SMOs. Further-
+more, we constrained participant selection to the pro-
+fessional level or senior software architects, and SMOs
+that develop microservice systems with equal or less
+than 100 people.
+4.2 Dataset
+As depicted in Table 1, the dataset includes transcripts
+and derived paraphrases covering six diﬀerent cases
+(Column C) of microservice development processes in
+SMOs. In total, we conducted ﬁve in-depth interviews
+(Column I) with software architects whereby I4 covered
+two cases.
+As shown Table 1, we distinguish the cases into
+greenﬁeld (new development from scratch), templated
+greenﬁeld (new development based on legacy system),
+and migration (transformation of a monolithic legacy
+system into an MSA-based system) (Column Type).
+We further categorize each devlopment process by the
+domain of the microservice application under develop-
+ment (Column Domain). The number of microservices
+present in the application at the time of the interview
+(Column #Services), number of people (Column #Ppl)
+and teams (Column #Teams) involved vary depending
+on the case. Case three is a special case; although there
+are formally only two teams, sub-teams are formed de-
+pending on the customizations to be performed to the
+microservice application, so that at certain points in
+time up to ﬁve teams work simultaneously on the ap-
+plication. In all cases the interviewees stated to apply
+the Scrum framework [67] for internal team organiza-
+tion. By contrast, the collaboration across teams was in
+all cases not following a particular formal methodology
+or model (cf. Subsect. 2.5). In addition, all interviewees
+reported that they strive for a DevOps culture [20] in
+their SMOs. A detailed description of the cases can be
+found in our previous work [74].
+4.3 Analytical Procedure
+For the analysis of the dataset, we used the Constant
+Comparison method [69]. That is, we rescreened exist-
+
+
+--- Página 8 ---
+
+8 Sorgalla et al.
+Table 1 Overview of explored SMO cases [74].
+C I Type Domain #Services #Ppl #Teams
+C1 I1 Templated
+Greenﬁeld Public Administration 60 ≈30 5
+C2 I2 Migration B2B E-Commerce 8 10 3
+C3 I3 Greenﬁeld IoT 18 28 2 (up to 5)
+C4 I4 Migration B2B E-Commerce 34 ≈10 2
+C5 Migration B2C E-Commerce 8 ≈10 2
+C6 I5 Templated
+Greenﬁeld Logistics 15-20 75 ≈10
+ingparaphrasesandmarkedchallengesand/orsolutions
+that our interviewees told us about with corresponding
+codes for challenges, obstacles, and solutions. We then
+used the coded statements across all cases to combine
+similar statements to higher-level challenges.
+4.4 Study Results and Challenges
+Our analysis of the dataset resulted in the discovery of
+several common challenges across all cases. Compara-
+ble to other empirical studies, e.g., [80] or [33], our par-
+ticipants reported about the high technical complexity
+and high training eﬀort during a microservice devel-
+opment process compared to a monolithic approach.
+Other discovered challenges in line with existing lit-
+erature, e.g., [28], concern the slicing of the business
+domain into individual microservices and the most suit-
+able granularity of a microservice (cf. Sect. 2).
+In the following, we elaborate on two challenge areas
+(CA) which we found to be of particular concern for
+SMOs adopting a DevOps culture in more detail.
+CA1: Developing, Communicating, and Stabilizing a
+Common Architectural Understanding
+Developing a common architectural understanding of
+the architecture components of an application, espe-
+cially about the goals and communication relationships
+of these components, in the case of MSA the microser-
+vices, is essential for developing a software in an organi-
+zation which follows the DevOps paradigm [5]. The in-
+terviewees also think that the development of a general
+understanding of architecture among those involved in
+development is an important prerequisite for granting
+teams autonomy and trust.
+For cases C2, C4 and C5 (cf. Table 1), which each
+comprise approx. ten people and two to three teams,
+the practices to achieve this understanding are Scrum
+Dailies [67] and regular developer meetings about the
+current status of the architecture. However, in case of
+more involved people, achieving a common understand-
+ing is reported to be very challenging. For cases C1, C3,
+and C6, the system development initially started with
+fewer people, and as the software product became suc-
+cessful, more people and teams were added. Regarding
+this development and the common architectural under-
+standing I1 states that “From one agile team to multiple
+agile teams is a huge leap, you have to regularly adapt
+and question the organization. [...] you need a common
+understanding of the architecture and a shared vision
+of where we want to go [...], we are working on that
+every day and I don’t think we’ll ever be done.”
+A strategy that we observed to create this common
+architectural understanding in C1, C3, and C6 is the
+creation of new meeting formats. However, a contra-
+dicting key aspect of the DevOps culture is to mini-
+mize coordination across teams as much as possible [5].
+The arising problem is also experienced by our inter-
+viewees. The more people and teams involved in ex-
+changing knowledge to develop an architectural under-
+standing, the more time-consuming the exchange be-
+comes. In the case of C6, this has led to the discon-
+tinuation of comprehensive knowledge exchanges due
+to the excessive time involved. They now only meet
+on the cross-team level to discuss technologies, e.g.,
+a particular authentication framework or a new pro-
+gramming language. We interpret this development as
+a step towards the introduction of horizontal knowl-
+edge exchange formats such as Guilds in the Spotify
+Model [70]. As a result, C6 is currently challenged with
+building a common understanding of the architecture
+onlythroughthesetechnology-focuseddiscussions.This
+isaproblemareathatisalsoevidentinthedataofother
+empirical studies. For example, Bogner et al. [8] report
+on the creation of numerous development guidelines by
+a large development organization to enforce a common
+architectural understanding. However, the development
+of guidelines requires that architecture decisions, tech-
+nology choices, and use cases are documented [32], a
+practice we encountered only at C4 and C5.
+In terms of technical documentation, the teams in
+allsixcasesuseSwaggertodocumentthemicroservices’
+APIs. Other documentation, such as a wiki system or
+UML diagrams, either is not used or not kept up to
+
+
+--- Página 9 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 9
+date. In almost all cases, access to the API documenta-
+tion is not regulated centrally, but is instead provided
+by the respective team through explicit requests, e.g.,
+by e-mail. Only C3 has extensive and organization-wide
+technical documentation as it is described by I3: “Swag-
+ger is a good tool, but of course this is not completely
+suﬃcient, which is why we have an area where the en-
+tire concept of the IT platform [...] is explained. We also
+have a few tutorials.”
+Summarizing CA1, we suspect that due to a mostly
+volatile organization, where the number of developers
+and software features often grows as development pro-
+gresses, as well as the reported hard transition from a
+single to multiple agile teams, SMOs are particularly
+aﬀected by the challenge of implementing a common
+architectural understanding as part of a successful Dev-
+Opsculture.Documentingarchitecturedecisions,deriv-
+ing appropriate guidelines, and an accessible technical
+documentation are key factors for an eﬃcient devel-
+opment process that become more relevant with more
+teams and developers involved [49] and is therefore of-
+ten not considered by SMOs early in the development
+process.
+CA2: Complexity of Deployment Techniques and Tools
+A recurrent challenge we identiﬁed is how to deal with
+the operation of microservice applications within the
+development process. While cross-functional teams fol-
+lowing the DevOps paradigm are mentioned in the lit-
+erature, e.g., [52], as being recommended for the im-
+plementation of microservices architectures, in each of
+the researched cases we found specialized units for op-
+erating microservices instead of operators included as a
+part of a microservice team. In C1, C2, and C6 we en-
+countered entire teams solely dedicated to operational
+aspects. In all cases, the development process included
+a handover of developed services to those specialized
+units for operating the microservice application. Al-
+though most interviewees were aware that this contra-
+dicts the ownership principle of microservices (cf. Sub-
+sect. 2.1) and they all stated to try to establish a pure
+DevOps without specialized teams, the eﬀort to learn
+the basics of the necessary operational aspects is per-
+ceived as high. In this regard I2 comments “The com-
+plexity (note: of cloud-based deployment platforms) is
+already very, very high, you know. I would say that each
+of these functions in such a platform is a technology in
+itself that you have to learn.” In contrast to operations,
+the SMOs are successful in including other professions,
+such as UI/UX, as parts of their cross-functional teams.
+Our data indicates that this is due to two main reasons.
+First, the inherently high complexity of the operational
+technologies and the associated high hurdle of learning
+andintegratingthemintothemicroservicedevelopment
+process. Second, the transfer of this knowledge not only
+into special units but into the individual microservice
+teams in order to do justice to a DevOps approach.
+SummarizingCA2, deployment andoperationinthe
+SMOsstudiedisnotintheresponsibilityoftheteamsto
+which the respective microservices belong. This seems
+to be due to the complexity of operation technologies
+and the associated learning eﬀort. This might particu-
+larly be an issue for SMOs due to the challenging en-
+vironment, where there are few resources to substitute,
+e.g., for a colleague who needs to learn an operation
+technology.
+5 Case Study
+In this section, we present a case study that we will
+use in the following sections to illustrate and validate
+our model-driven workﬂow (cf. Sect. 6) to address the
+challenges in Sect. 4. We decided for the usage of a case
+study to show the applicability of our approach because
+non-disclosure agreements prevent us from presenting
+our approach in the context of the explored SMO cases
+(cf. Subsect. 4.2). Therefore, we selected an open source
+case study microservice architecture, which maps to the
+design and implementation of the explored SMO cases
+w.r.t. the scope of our approach. More precisely, the
+case study (i) employs Swagger for API documenta-
+tion (cf. Subsect. 4.4), (ii) uses synchronous and asyn-
+chronous communication means, (iii) is mainly based
+on the Java programming language, and (iv) the num-
+ber of software components matches the smaller SMOs
+in our qualitative analysis (cf. Subsect. 4.2).
+The case study is based on a ﬁctional insur-
+ance company called Lakeside Mutual [75]. The ap-
+plication serves to exemplify diﬀerent API patterns
+and DDD for MSA. The application comprises sev-
+eral micro-frontends [57], i.e., semi-independent fron-
+tends that invoke backend functionality, and microser-
+vices centered around the insurance sector, e.g., cus-
+tomer administration, risk management, and customer
+self-administration functions. The application’s source
+code as well as documentation is publicly available on
+GitHub7.
+Figure 3 depicts the architectural design of the
+Lakeside Mutual application. Overall it consists of ﬁve
+functional backend microservice. Each microservice is
+aligned with a micro-frontend.
+7https://github.com/Microservice-API-Patterns/
+LakesideMutual
+
+
+--- Página 10 ---
+
+10 Sorgalla et al.
+Synchronous Communication
+Asynchronous Communication
+Backend Microservice offering infrastructural functions for, e.g., service discovery or messaging. 
+Microservice providing business functionalities via REST interfaces.
+Micro-Frontend that provides UI components, e.g., service-specifix views.
+«Infrastructure Microservice»
+Microservice
+«Functional Microservice»
+Microservice
+«Micro-Frontend»
+Micro-Frontend
+Key:
+Lakeside Mutual
+«http»
+«http»«http»
+«Infrastructure Microservice»
+Actice MQ
+«Infrastructure Microservice»
+Spring Boot Admin
+«Infrastructure Microservice»
+Eureka Server
+«Functional Microservice»
+Customer Core
+«Functional Microservice»
+Risk Management Server
+«Functional Microservice»
+Policy Management Backend
+«Functional Microservice»
+Customer Self-Service Backend
+«Functional Microservice»
+Customer Management Backend
+«Micro-Frontend»
+Risk Management Client
+«Micro-Frontend»
+Policy Management Frontend
+«Micro-Frontend»
+Customer Self-Service Frontend
+«Micro-Frontend»
+Customer Management Frontend
+«http»
+«http» «http»
+«http» «http»
+«amqp»
+«amqp»
+«amqp»
+«gRPC»«http»«http»«http»
+Figure 3 Structure of the case study Lakeside Mutual microservice application.
+Except for the Risk Management Server , all mi-
+croservices are implemented in Java8 using the Spring
+framework9. A micro-frontend communicates with its
+aligned microservice using RESTful HTTP [26]. Ad-
+ditionally, the Risk Management Client and Risk
+Management Server communicate via gRPC. For inter-
+nal service to service communication, the software sys-
+temalsoreliesonsynchronousRESTfulHTTP,butalso
+on asynchronous amqp messaging over an Active MQ
+message broker. The Customer Management Backend
+and theCustomer Core services also provide generated
+API documentations based on Swagger10.
+Besides the functional microservices, the Lakeside
+Mutual application also uses infrastructural microser-
+vices. The Eureka Server implements a Service Reg-
+istry[63]toenableloosecouplingbetweenmicroservices
+and their diﬀerent instances. For monitoring purposes,
+the Spring Boot Admin service provides a monitoring
+interface for the health status of individual services and
+the overall application.
+8https://www.java.com
+9https://spring.io
+10https://swagger.io/
+6 A Model-Driven Workﬂow for Coping with
+DevOps-Related Challenges in Microservice
+Architecture Engineering
+Thissectionproposesamodel-drivenworkﬂowbasedon
+LEMMA (cf. Sect. 3) to cope with the challenges iden-
+tiﬁed in Sect. 4. More precisely, the workﬂow provides
+a common architectural understanding of a microser-
+vice application (cf. Challenge CA1 in Subsect. 4.4),
+and reduces the complexity in deploying and operating
+microservice architectures (Challenge CA2).
+In the following subsections, we present the design
+of the workﬂow (cf. Subsect. 6.1). Next, we describe
+the components, which we have added to LEMMA, to
+support the workﬂow. These components include (i) in-
+teroperability bridges between OpenAPI and LEMMA
+models (CA1; cf. Subsect. 6.2); (ii) an extension to
+the Service Modeling Language to allow the import of
+remote models (CA1; cf. Subsect. 6.3); (iii) a model
+processor to visualize microservice architectures (CA1;
+cf. 6.4); (iv) enhancing the Operation Modeling Lan-
+guage (cf. Subsect. 6.5; and (v) code generators for
+microservice deployment and operation (CA2; cf. Sub-
+sect. 6.6).
+Furthermore, we present in detail prototypical com-
+ponents that we have added to the LEMMA ecosys-
+tem to support the workﬂow. These include deriving
+models from API documentation (cf. Subsect. 6.2) and
+assembling microservice models into an architecture
+
+
+--- Página 11 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 11
+model (cf. Subsect. 6.3) as a means to build a common
+architectural understanding (CA1), and enriching mi-
+croservice models with deployment infrastructure mod-
+els (cf. Subsect. 6.5) as a means to more easily handle
+operational aspects for SMOs (CA2).
+To ensure replicability of our results we have pro-
+vided a GitHub repository11 which contains a docu-
+mentation how to setup LEMMA and our in this ar-
+ticle contributed extensions to it. It further contains
+all generated artifacts as well as sources and scripts
+to rerun the generations. Finally, it contains a manu-
+ally created set of LEMMA models which represent all
+Java-based microservices of the Lakeside Mutual case
+study (cf. Sect. 5).
+6.1 LEMMA-Based Workﬂow for Coping with DevOps
+Challenges
+Fig. 4 shows the conceptual elements and their relation-
+ships which underlie the design of our LEMMA-based
+workﬂow for coping with the DevOps challenge areas
+(cf. Sect. 4).
+An Organization includes multipleDevOps Teams ,
+each responsible for one or more Microservices
+(cf. Subsect. 2.5). The sum of all microservices forms
+the Microservice Application that is developed by
+the organization. Associated with a microservice is
+a corresponding documentation of its interfaces (API
+Documentation). For each microservice owned by it,
+the team constructs aSet of LEMMA Views as a model
+representation (cf. Sect. 3). The sum of all LEMMA
+models forms anArchitecture Model which describes
+the system’s architecture. This model can be used by
+the organization, e.g., to gain insight into existing de-
+pendencies between the microservices involved.
+Based on the conceptual elements and their rela-
+tionships, Fig. 5 shows our model-driven workﬂow for
+DevOps-based microservices development in SMOs as
+a UML acitivity diagram [54].
+We depict the workﬂow from the perspective of a
+single DevOps team including all steps required for the
+development of a new microservice. When incremental
+changes are made to individual aspects of a microser-
+vice, only the steps aﬀected by the changes need to be
+performed.
+The process starts with the planning of the de-
+velopment. The team decides whether to follow a
+code-first or model-first approach. We support
+both variants to allow the teams autonomy according
+to the DevOps paradigm [5].
+11https://github.com/SeelabFhdo/SN2021
+Code-First Approach Here, the team ﬁrst imple-
+ments the microservice consisting of structure and
+behavior. Based on the ﬁnished implementation, the
+team creates an API Documentation , which can done
+manually or automatically with tools such as Swag-
+ger12. Using the API documentation, a LEMMA do-
+main model and a LEMMA service model are automat-
+ically derived (cf. Subsect. 6.2) and, if necessary, reﬁned
+by the team. In parallel, the team creates a LEMMA
+operation model, since the information required for this
+kind of model cannot be derived from the API docu-
+mentation (cf. Subsect. 6.2).
+Model-First Approach Alternatively, the team can de-
+cide to ﬁrst model the structure and operation of the
+microservice using LEMMA. In the subsequent imple-
+mentation activity, the structural aspects can be gen-
+erated based on the previously constructed models and
+only the manual implementation of the behavior is nec-
+essary (cf. Sect. 3).
+Regardless of which of the two approaches was cho-
+sen, at the end LEMMA domain, service, and operation
+models are available that describe theDev and Ops as-
+pects of the microservice under development.
+The operation model is then used to Generate a
+Deployment Specification for a container-based en-
+vironment which mitigates the complexity of the oper-
+ation (cf. Subsect. 6.6). The team reﬁnes this speciﬁ-
+cation as needed and then deploys the microservice. In
+parallel, the models generated during the workﬂow are
+sent to a central model repository and made available
+to the entire organization where they can be used by
+other teams to gain insight and a common understand-
+ing of the application’s architecture, e.g., by visualizing
+its structure.
+Based on the use of model transformations and code
+generation steps, in the code-ﬁrst as well as the model-
+ﬁrst approach, we argue that the application of the
+workﬂow is possible with almost the same resources
+as the current development processes in the individ-
+ual DevOps teams that we were able to explore as
+cases in the empirical study (cf. Sect. 4). At its core,
+the code-ﬁrst approach relies on the same development
+steps, i.e., implementing structure and behavior of a
+microservice, as non-model-based processes in the in-
+dividual teams, so that even teams without experience
+in MDE can adapt the ﬂow in a non-invasive way. Be-
+sides the actual implementation, the workﬂow provides
+aservice’sdescriptionintheformofLEMMAviewpoint
+models, which can be used as a communication basis
+and for knowledge transfer in order to create a com-
+mon architecture understanding (CA1; cf. Subsect. 4.4)
+12https://swagger.io/
+
+
+--- Página 12 ---
+
+12 Sorgalla et al.
+Figure 4 Overview of the concepts within the workﬂow and their interrelationships represented as a UML class diagram [54].
+in the organization. This can be used to, e.g., acceler-
+ate verbal coordination processes between teams, im-
+prove the documentation, or identify microservice bad
+smells ([77]). In addition, by using LEMMA operation
+models and generating deployment speciﬁcations, it is
+easier for teams of an SMO to address the ops aspects
+themselves without passing on the responsibility for de-
+ployment to another unit (CA2; cf. Subsect. 4.4). This
+enables teams to foster the ownership principle of MSA
+(cf. Subsect. 2.1).
+6.2 Derivation of Microservice Models from API
+Documentations
+Toenablethemodel-drivenworkﬂowwithsophisticated
+modeling support by LEMMA, we extended the ecosys-
+tem with the ability to derive data and service models
+from API documentation, that conforms to the Ope-
+nAPI Speciﬁcation13 (OAS) [55], into LEMMA mod-
+eling ﬁles. OAS deﬁnes a standardized interface to de-
+scribe RESTful APIs. One of the most popular tools
+implementing OAS is Swagger, which was used by all
+SMOs in the qualitative study (cf. Sect. 4).
+The transformation of OAS ﬁles into LEMMA ﬁles
+can be classiﬁed as an interoperability issue in which
+OAS models are to be converted into LEMMA models.
+We therefore applied theinteroperability bridgeprocess
+proposed by Brambilla et al. [9]. Fig. 6 shows the ap-
+plied interoperability bridge process.
+First, using the Swagger parsing framework14, an
+OAS conform API model in the YAML [6] or JSON [21]
+format is converted into an in-memoryAPI Model . We
+then perform three model transformations where the
+13Version 3.0.3
+14https://github.com/swagger-api/swagger-parser
+1"paths":{
+2"/cities/{postalCode}":{
+3"get":{
+4"tags":["city-reference-data-holder"],
+5"summary":"Get the cities for a postal code.",
+6"operationId":"getCitiesForPostalCodeUsingGET",
+7"produces":["*/*"],
+8"parameters":[{
+9"name":"postalCode",
+10"in":"path",
+11"description":"the postal code",
+12"required":true,
+13"type":"string"
+14}],
+15"responses":{
+16"200":{
+17"description":"OK",
+18"schema":{"$ref":"#/definitions/
+CitiesResponseDto"}
+19},
+20...
+Listing 1 Excerpt of the OAS conformOpenAPICustomerCore-
+BackendService.json describing the CustomerCore microservice.
+information from the API Model is transformed into a
+Domain Data Model , Service Model , and aTechnol-
+ogy Model which each correspond to their respective
+LEMMA metamodel (cf. Sect. 3). Table 2 describes
+which OAS objects15 are mapped to which LEMMA
+model kind.
+To be able to transform the in-memory LEMMA
+models as ﬁles, we extended LEMMA with extrac-
+tors [9] for technology, service, and data models.
+Listing 1 and Listing 2 illustrate the application of
+the process.
+Listing 1 shows an excerpt of the API documen-
+tation ﬁle of the Customer Core microservice from the
+casestudy(cf. Sect.5).Indetail,thelisting presentsthe
+OAS description for a HTTP GET request on the path
+cities/{postCode} (Lines 2 and 3). This includes,
+15https://spec.openapis.org/oas/v3.0.3#openapi-object
+
+
+--- Página 13 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 13
+Figure 5 Proposed workﬂow for DevOps teams for model-driven microservices development represented as a UML activity dia-
+gram [54].
+e.g., the unique idgetCitiesForPostalCodeUsingGET
+(Line 6) of the operation, the incoming parameters
+(Line 8 to 14), and the information that a response
+returns an object based on the CitiesResponseDto
+schema (Lines 15 to 19). The excerpt shows only the
+response for HTTP status code 200 (Line 16). OAS also
+oﬀers the possibility to deﬁne responses for other status
+codes, e.g. HTTP status code 404, but these are cur-
+rently not considered in the transformation to LEMMA
+in our prototypical implementation.
+Listing 2 shows the LEMMA service model auto-
+matically transformed from the CustomerCore OAS
+model in Listing 1. First, the results of the other
+transformations are imported into the service model.
+This includes the previously transformed LEMMA do-
+main data model customerCore.data resulting from
+the OAS schemas (Lines 1 and 2), which contains
+all data structures such as CitiesResponseDto, and
+the technology model OpenApi.technology (Line 3),
+which contains, e.g., the OpenAPI-speciﬁc primitive
+data types and the media types used in the Customer-
+Core OAS model. Line 4 enables the OpenApi technol-
+ogy for thecom.lakesidemutual.customercore.Cus-
+tomerCore microservice whose deﬁnition starts in Lines
+6 and 7. The microservice comprises an interface named
+cityReferenceDataHolder which was derived by the
+associated tags in the OAS model (Line 8). The inter-
+faces consists of the operation getCitiesForPostal-
+CodeUsingGET named after the OAS operationId
+(Lines 18 to 22). The operation commentary section
+(Lines 9 to 14) is populated using thesummary informa-
+tion from OAS. The OASpath is added as anendpoint
+(Line 15) and the operation classiﬁed as an HTTP GET
+request (Line 17). The OAS response associated with
+the HTTP status code 200 is modeled as an OUT pa-
+rameter and namedreturnValue (Lines 20 and 21).
+
+
+--- Página 14 ---
+
+14 Sorgalla et al.
+Figure 6 Process to transform OAS conform API models into LEMMA models.
+Table 2 Applied mappings between OAS and LEMMA concepts.
+OAS Objects LEMMA Model Description of Mapping
+Info Domain Data Name and version of theDomain and its Context
+Schemas Domain Data DataStructures of the Context
+Paths Domain Data Inline schemas are transformed to additionalDataStructures and arrays are mapped
+to ListTypes
+Info Service Name and commentary of the Microservice
+Tag Service Used to derive a service’sInterfaces which cluster Operations
+Paths Service Operations of an Interface comprising its Endpoints, Parameters, HTTP request
+method as Aspect, and Commentary
+Media Types Technology All mentioned media types in a OAS model are transformed toDataFormats of the
+RESTful HTTP Protocol .
+Data Types Technology Mapped to TechnologySpecificPrimitiveTypes.
+1import datatypes from "customerCore.data"
+2as CustomerCoreAPIData
+3import technology from "OpenApi.technology" as OpenApi
+4
+5@technology(OpenApi)
+6public functional microservice
+7com.lakesidemutual.customercore.CustomerCore {
+8interface cityReferenceDataHolder {
+9---
+10**Type** GET Operation for path /cities/{postalCode}
+11**Summary** Get the cities for a postal code.
+12**Description**
+13@required returnValue [INSERT PARAMETER DESC HERE]
+14---
+15@endpoints(OpenApi::_protocols.rest:
+16"/cities/{postalCode}";)
+17@OpenApi::_aspects.GetMapping
+18getCitiesForPostalCodeUsingGET(
+19sync in postalcode : string,
+20sync out returnValue : CustomerCoreAPIData::v100.
+21CustomerCoreAPI.CitiesResponseDto);
+22}
+23...
+24}
+Listing 2 Excerpt of customerCore.services resulting from
+transforming the CustomerCore API documentation.
+6.3 Assembling a Common Architecture Model from
+Distributed Microservice Models
+Microservices need to interact with each other to re-
+alize coarse-grained functionality [53]. Thus, can de-
+pend on other services. In the case study (cf. Sect. 5),
+such a relationship is found between the microservices
+Customer Management Backend and Customer Core .
+Such dependencies cannot be derived from an API doc-
+umentation,sinceitspurposeistodescribetheprovided
+interface of a service and not the invocation of function-
+ality provided by other architecture components. How-
+ever,thesedependenciesareessentialinordertobeable
+to assemble and assess an architecture model and to
+raise a common architectural understanding across the
+whole organization (cf. Subsect. 4.4). Therefore, within
+the workﬂow (cf. Subsect. 6.1), the dependencies should
+be added manually by the teams in the LEMMA mod-
+els. This can be done during theModel Services ac-
+tivity when using the model-ﬁrst approach and during
+the Refine Generated Models activitywhenusingthe
+code-ﬁrst approach.
+However, LEMMA service models originally were
+only able to depend on other LEMMA service models if
+they are accessible in the local ﬁle system. Therefore, to
+allow teams the expression of interaction dependencies
+withthemicroservicesofotherteams,wehaveextended
+LEMMA to allow external service imports. Listing 3
+shows the service model of theCustomer Management
+Backend microservice from the case study. The mi-
+
+
+--- Página 15 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 15
+1 import datatypes from "customerManagementBackend.data"
+2 as customerManagementBackend
+3 import microservices from "../customer-core/customerCore
+4 .services" as customerCoreServices
+5 //External import as alternative to Lines 3 to 4
+6 import microservices from "https://repo.lakeside.com/
+7 teamB/customercore.json" to "../customer-core/
+8 customerCore.services" as customerCoreServices
+9
+10 public functional microservice
+11 com.lakesidemutual.customerManagementBackend
+12 .CustomerManagementBackend {
+13 required microservices {customerCoreServices::com.
+14 lakesidemutual.customercore.CustomerCore}
+15 ...
+Listing 3 Excerpt of customerManagementBackend.services
+illustrating the external import feature.
+croservice imports show the two alternatives. The syn-
+tax for importing locally accessible service ﬁles is shown
+in Lines 3 to 4. Alternatively, the import in Lines 6 to
+8 exempliﬁes the mechanism for external imports.
+As soon as the Eclipse IDE detects such an external
+import in the model, it oﬀers a quickﬁx that automat-
+ically downloads the referenced ﬁle and, if it is OAS-
+compliant API documentation, starts a corresponding
+transformation to LEMMA (see Section 3.2). This also
+makes it possible to model a dependency to a service
+of another team, even if this team does not yet provide
+its own model but only API documentation.
+Since LEMMA models are textual [62] and with
+the extension it is possible to import external sources,
+the model ﬁles of the diﬀerent teams can be managed
+centrally as an architecture model by a version man-
+agement system such as Git and thus integrated into
+CI/CD pipelines, e.g., by a Git hook16 that copies the
+models to a central model repository with each release
+of the microservice.
+6.4 Visualization of Microservice Architecture Models
+To enable visualization of the architecture using
+LEMMA (cf. Subsect. 6.1), we have developed the
+LEMMA Visualizer17. It is able to transform several
+LEMMA intermediate service models (cf. Subsect. 3.2)
+into a single graphical representation using amodel-to-
+text transformation [12]. The steps of the transforma-
+tion are depicted in Fig. 7.
+First, one or more intermediate service model ﬁles
+are passed to the LEMMA Model Processor (cf. Sub-
+sect. 3.2). These are converted to their in-memory rep-
+resentation and then processed. Using the JGraphT
+16https://git-scm.com/book/en/v2/Customizing-Git-Git-
+Hooks
+17https://github.com/SeelabFhdo/SN2021/blob/master/de.
+fhdo.lemma.visualizer-0.8.0-SNAPSHOT-standalone.jar
+framework [50], we create a directed graph that we pop-
+ulate with microservices found during the processing of
+theintermediatemodelsasverticesandanyexistingim-
+ports from other services as edges. Microservices that
+are neither imported nor import another service and
+are thus without an edge are added as isolated vertices.
+Then we use JGraphT’s DOTExporter to convert the
+graph into a textual representation of the graph based
+on the DOT language18. During the export, we enrich
+the DOT representation with attributes which describe
+the appearance of the vertices and edges for the later
+visualization, e.g., we add coloring and describe vertex
+shapes. Finally, we use GraphViz [22] to generate an
+image of the graph’s DOT representation that repre-
+sents the system architecture in the form of a box-and-
+line diagram as a Portable Network Graphics (.png)
+ﬁle. The visualizer supports the setting of diﬀerent lev-
+els of detail of the display in relation to the attributes
+of microservice vertices. A resulting architecture image
+which shows the functional microservices from the case
+study with a detail level which shows interfaces but not
+operations is shown in Fig. 8.
+6.5 Enhancing Distributed Microservice Models with
+Deployment Infrastructure Models
+In this subsection, we elaborate on the creation of an
+operation model (cf. Sect. 3) that complements the pre-
+viously created data and service models to form a com-
+plete set of LEMMA views describing a microservice
+(cf. Subsect. 6.1), by using LEMMAs Operation Mod-
+eling Language (OML) Subsect. 3.1). This approach
+speciﬁcally addresses the Operation and Deployment
+Stages of MSA (cf. Subsect. 2.4 and Subsect. 2.3) and
+therefore addresses CA2 (cf. Subsect. 4.4) by provid-
+ing functionalities for describing the microservice mod-
+els’ deployment, including their dependencies to infras-
+tructural services, e.g., API gateways, services discov-
+eries, and databases. Additionally, OML abstracts from
+concrete technology-speciﬁc deployment conﬁgurations
+and reduces the overall complexity of deploying a mi-
+croservice application.
+In order to enable DevOps teams in SMOs to
+take full ownership of their respective services, which
+mitigates the need to apply specialized teams dedi-
+cated to operating the whole microservice application
+(cf. Sect. 4), we have extended the OML with means to
+import other operation models asnodes and, therefore,
+nest operation speciﬁcations with each other. I.e. teams
+do not have to maintain individual models for infras-
+tructure microservices, but can use the new mechanism
+18https://graphviz.org/doc/info/lang.html
+
+
+--- Página 16 ---
+
+16 Sorgalla et al.
+Figure 7 Model-to-Text transformation to generate a visual representation of a microservice application’s architecture.
+Figure 8 Generated visualization of the architecture of the case study (cf. Sect. 5).
+to import the operation model, e.g., for a Eureka service
+discovery (cf. Sect. 5), from a central model repository
+(cf. Subsect. 6.3).
+OML now enables the DevOps Team to describe
+the deployment of a microservice and all necessary de-
+pendencies. Listing 4 shows an excerpt of the opera-
+tion model for the deployment of theCustomerCore mi-
+croservice. Lines 1 and 2 of the listing imports thecus-
+tomerCore.services model derived from the services’
+Open API speciﬁcation (cf. Subsect. 6.2). The following
+Lines 3 to 6 are dealing with the import of the technol-
+ogy for service deployment. TheContainer_base tech-
+nology model uses Docker19 and Kubernetes20 for ser-
+vice deployment. Lines 7 and 8 illustrates the new pos-
+19https://www.docker.com/
+20https://kubernetes.io/
+sibility to import other operation models as nodes by
+importing theeureka.operation model that describes
+the deployment of a service discovery by the Eureka21
+technology.
+Lines 10 and 11 assign the technology to theCus-
+tomerCoreContainer (Line 12). The container acts
+as a vessel for the deployed microservices and clusters
+deployment-relevant information, e.g., dependencies to
+infrastructural components such as databases, service-
+speciﬁc conﬁgurations, and protocol-speciﬁc endpoints.
+For this purpose, Line 12 and 13 create the Cus-
+tomerCoreContainer and assign the Kubernetes de-
+ployment technology which is imported from the
+container_base technology model. The deployment
+of the CustomerCore microservice into the container
+21https://github.com/Netflix/eureka
+
+
+--- Página 17 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 17
+1 import microservices from "customerCore.services"
+2 as customerCoreServices
+3 import technology from "../technology/
+4 container_base.technology" as container_base
+5 import technology from "../technology/
+6 javaWithSpring.technology" as protocolTechnology
+7 import nodes from "../eureka-server/
+8 eurekaServer.operation" as eureka
+9
+10 @technology(container_base)
+11 @technology(protocolTechnology)
+12 container CustomerCoreContainer deployment technology
+13 container_base::_deployment.Kubernetes
+14 deploys customerCoreServices::com.lakesidemutual.
+15 customercore.CustomerCore depends on nodes
+16 eureka::ServiceDiscovery {
+17 customerCoreServices::com.lakesidemutual
+18 .customercore.CustomerCore {
+19 eurekaUri = "http://localhost:8761"
+20 basic endpoints {
+21 protocolTechnology::_protocols.rest:
+22 "http://localhost:8110"; }
+23 }
+24 }
+Listing 4 Excerpt of thecustomerCore.operation model from
+our case study.
+is shown in Lines 14 and 15. The following Lines 15
+to 24, show the dependency to theServiceDiscovery
+imported from the eureka.operation model. In de-
+tail, Line 19 includes the service-speciﬁc conﬁguration
+of theCustomerCore microservice by specifying theeu-
+rekaUri responsible for conﬁguring the dependency to
+the ServiceDiscovery. The CustomerCore microser-
+vice exposes its functionality via a rest endpoint as
+deﬁned in Lines 20 to 22.
+Besides modeling the deployment of microservice-
+speciﬁc conﬁgurations, OML also enables the DevOps
+team to specify infrastructural components’ deploy-
+ment, e.g., service discoveries and databases. Listing 5
+describes the deployment of the ServiceDiscovery.
+Lines 1 to 3 are responsible for importing thecontain-
+erbase.technology and eureka.technology models.
+The models include the speciﬁcation of the technol-
+ogy used for the deployment of the ServiceDiscov-
+ery. Lines 4 and 5 import the CustomerCore service
+which uses the service discovery. Lines 7 and 8 assign
+the imported technology to theServiceDiscovery.
+Line 9 starts the actual speciﬁcation of the
+ServiceDiscovery, which uses the imported Eureka
+technology. The following Line 10 contains the de-
+pendency to the CustomerCoreContainer, speciﬁed
+in Listing 4. The service-speciﬁc conﬁguration of
+the ServiceDiscovery is set via the assignment of
+default values in Lines 12 to 16. Line 13 and 14 set
+the actual hostname and port of the service.
+Overall, LEMMA’s OML enables the DevOps team
+to construct operation models which specify the deploy-
+ment of microservices and their dependencies on the
+microservice application’s infrastructural components.
+1import technology from "docker.technology"
+2as containerTechnology
+3import technology from "eureka.technology" as Eureka
+4import nodes from "customerCore.operation"
+5as customerCore
+6
+7@technology(containerTechnology)
+8@technology(Eureka)
+9ServiceDiscovery is Eureka::_infrastructure.Eureka
+10used by nodes customerCore::CustomerCoreContainer {
+11...
+12default values {
+13hostname="DiscoveryService"
+14port = 8761
+15...
+16}
+17}
+Listing 5 Excerpt of the service discovery operation model from
+our case study.
+Theoperationmodelsconsistoftheconceptsofcontain-
+ers and infrastructure nodes. Containers (cf. Listing 4)
+specify the deployment of microservice, whereby infras-
+tructure nodes contain the conﬁguration for infrastruc-
+tural components, e.g., API gateways, databases, and
+service discoveries (cf. Listing 5).
+6.6 Generating Code from Distributed Deployment
+Infrastructure Models
+InSubsect.6.5weintroducedOMLasamethodologyto
+describe the deployment of a service-based software sys-
+tem. In this subsection, we contribute a code generation
+pipeline for creating deployment-related artifacts based
+on the operation models using LEMMA’s Model Pro-
+cessor (cf. Subsect. 3.2). As depicted in Fig. 9, the code
+generation pipeline consists of two consecutive stages.
+The ﬁrst stage of the code generation pipeline con-
+sists of amodel-to-model transformation[12] transform-
+ing an operation model into an intermediate operation
+model in the sense of LEMMA’s intermediate model
+processing (cf. Subsect. 3.2).
+The second stage of the code generation pipeline
+deals with the creation of the deployment-relevant ar-
+tifacts. Based on an intermediate operation model,
+the code generators already included in LEMMA
+(cf. Sect. 3) provide a variety of diﬀerent functional-
+ities that are usually bound to a speciﬁc technology
+model. As already shown in Listing 4 and Listing 5, the
+described operation models both use the container-
+_base technology model.
+The container_base model clusters a technol-
+ogy stack suited for a service-based software sys-
+tem with focusing on container technologies [43] such
+as Docker, Docker-Compose, and Kubernetes. List-
+ing 6 shows an excerpt of this speciﬁc technology
+model. Line 1 speciﬁes the actual name of the model.
+
+
+--- Página 18 ---
+
+18 Sorgalla et al.
+Figure 9 Code generation pipeline for creating deployment relevant artifacts from LEMMAs operation models.
+1 technology container_base {
+2 deployment technologies {
+3 Kubernetes {
+4 operation environments ="openjdk:11-jdk-slim"
+5 default, "golang", "python3";}
+6 ...
+7 }
+8 operation aspects {
+9 //Aspect for configuring custom dockerfiles
+10 aspect Dockerfile<singleval> for containers,
+11 infrastructure { string contents <mandatory>;}
+12 ...
+13 }
+14 }
+Listing 6 Excerpt of the container_base technology model
+(docker.technology) for generating deployment related artifacts.
+Line 2 to 6 describe the deployment technologies
+of the model, in this particular case Kubernetes.
+Additionally, Kubernetes supports the operation
+environments golang , python3, and openjdk as its
+default.
+The second part of Listing 6 contains the deﬁni-
+tion of operation aspects for further service deployment
+speciﬁcation from Lines 8 to 13. Lines 10 and 11 de-
+ﬁne theDockerfile aspect, which can be applied to
+containers in operation models. The aspect consists of
+a single attribute namedcontent containing the actual
+content of the Dockerﬁle. Furthermore, thecontent at-
+tribute has the propertymandatory to it, so it can only
+be conﬁgured a single time per container.
+The containerbase code generator 22, compatible
+with the eponymous technology model, creates a set
+of diﬀerent deployment-related artifacts such as build
+scripts, Dockerﬁles, Kubernetes ﬁles, and extends exist-
+ing service conﬁguration ﬁles. Based on the operation
+an technology models from Listing 6 and Listing 4 the
+code generation pipeline creates executable conﬁgura-
+tionfromthestartwithoutanyadditionalconﬁguration
+needed.
+Listing 7 shows a Dockerﬁle created by the
+containerbase generator from the described operation
+models. The Dockerﬁle contains a basic conﬁguration
+22https://github.com/SeelabFhdo/lemma/tree/master/
+code%20generators/de.fhdo.lemma.model_processing.code_
+generation.container_base
+1# syntax=docker/dockerfile:experimental
+2FROM maven:3.6.1-jdk-8-alpine AS build
+3ARG BASE=/usr/src/app
+4COPY pom.xml ${BASE}/
+5COPY src ${BASE}/src
+6RUN --mount=type=cache,target=/root/.m2
+7mvn -f ${BASE}/pom.xml install -DskipTests
+8
+9FROM openjdk:8-jdk-alpine
+10COPY --from=build /usr/src/app/target
+11/dependency/BOOT-INF/lib/* /app/lib/
+12COPY --from=build /usr/src/app/target
+13/dependency/META-INF /app/META-INF
+14COPY --from=build /usr/src/app/target
+15/dependency/BOOT-INF/classes /app
+16
+17EXPOSE 8110
+18ENTRYPOINT ["java","-cp","app:app/lib/*",
+19"com.lakesidemutual.customercore.
+20CustomerCoreApplication"]
+Listing 7 Dockerﬁle for the customer core service created by the
+code generation pipeline.
+consisting of a docker image deducted from the oper-
+ation environment conﬁgured in the operation model.
+In Lines 2 to 15 several artifacts are copied into the
+image. Line 17 describes the port 8110 on which the
+microservice is started. Finally, Lines 18 to 20 deﬁne
+the entrypoint of the docker image to compile and
+run the microservice.
+The containerbase generator creates a basic Dock-
+erﬁle conﬁguration to create a more advanced conﬁgu-
+ration for a Dockerﬁle. OML provides the mechanism
+of operation aspects to create custom a Dockerﬁle. Fur-
+thermore, the operation aspect mechanism also applies
+for Docker-Compose and Kubernetes conﬁgurations.
+In Addition to the Dockerﬁles, the containerbase
+generator also creates Kubernetes deployment ﬁles.
+Generally, the Kubernetes ﬁle consists of the deploy-
+ment and service parts. The deployment part described
+in Listing 8 contains the conﬁguration of the Kuber-
+netes pod23 the microservice gets deployed to. Line 1
+deﬁnes theapiVersion the Kubernetes ﬁle uses. The
+following Line 2 contains the deﬁnition of the conﬁgura-
+tion kind: deployment . Line 5 to 7 specifying a con-
+ﬁguration type overarching name to the deployment,
+23https://kubernetes.io/docs/concepts/workloads/pods/
+
+
+--- Página 19 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 19
+1 apiVersion: apps/v1
+2 kind: Deployment
+3 metadata:
+4 ...
+5 labels:
+6 app: customercorecontainer
+7 name: customercorecontainer
+8 spec:
+9 replicas: 1
+10 selector:
+11 matchLabels:
+12 app: customercorecontainer
+13 ...
+Listing 8 Excerpt of the deployment part of the Kubernetes ﬁle
+for the CustomerCore service.
+1 apiVersion: v1
+2 kind: Service
+3 metadata:
+4 labels:
+5 app: customercorecontainer
+6 name: customercorecontainer
+7 spec:
+8 ports:
+9 - name: "8110"
+10 port: 8110
+11 targetPort: 8110
+12 ...
+Listing 9 Excerpt of the service part of the Kubernetes ﬁle for
+the CustomerCore service.
+in this case,customercorecontainer. Line 8 indicates
+the conﬁguration of the Kubernetes deployment, specif-
+ically the set ofreplicas that should be created for the
+deployment.
+Listing 9 contains the service part of the Kuber-
+netes deployment and contains the conﬁguration on
+how the microservices application is exposed. As previ-
+ously, Lines 1 to 2 contain the information about the
+apiVersion and conﬁguration type of the Kubernetes
+ﬁlekind: Service . Followed by the name assignment
+of the deployment in Lines 3 to 7. The listing deﬁnes
+the exposure of the microservice via port8110 in Lines
+9 to 12.
+Supplementary to the deployment-related gener-
+ated artifacts, LEMMA’s code generation pipeline also
+supports the extension of existing service conﬁgura-
+tions.Forthispurpose,weimplementedadditionalcode
+generators for technologies, e.g., MongoDB 24, Mari-
+aDB25, Zuul, and Eureka. Listing 4 shows in Line 13
+a property for specifying the eurekaUri. Based on
+this property, the spring spring eureka code genera-
+tor extends the service’s conﬁguration in the speciﬁed
+CustomerCoreContaier.
+Listing 10 contains a variety of conﬁgurations
+for Spring-based microservice implementations. The
+24https://www.mongodb.com/
+25https://mariadb.org/
+1spring.application.name=CustomerCoreService
+2server.port=8091
+3eureka.instance.preferIpAddress=true
+4eureka.client.registerWithEureka=true
+5eureka.client.fetchRegistry=true
+6eureka.client.serviceUrl.defaultZone=
+7${EUREKA_URI:http://discovery-service:8761/eureka}
+Listing 10 Excerpt of the CustomerCoreService conﬁguration
+ﬁle.
+spring.application.name and server.port in Lines
+1 and 2 are derived from the modeled microservice’s
+nameanditsspeciﬁedendpointfromtheLEMMAmod-
+els. Lines 3 to 7 are deduced from the Eureka conﬁgu-
+ration shown in Listing 4. They conﬁgure the endpoints
+for connecting to the eureka service discovery.
+7 Validation
+In this section, we validate the present LEMMA ex-
+tensions that implement the workﬂow (cf. Sect. 6). To
+enable replicability of our results, we provide a valida-
+tion package on GitHub26.
+In order to make the validation feasible, we ﬁrst
+reconstructed the functional backend and infrastruc-
+ture microservices of Lakeside Mutual (cf. Sect. 5) us-
+ing a systematic process [61]. This step was necessary
+because the backend and infrastructure microservices
+of Lakeside Mutual are implemented in Java and not
+modeled with LEMMA. In detail, our reconstruction in-
+cludes all four Java-based functional microservices and
+the infrastructural microservices Eureka Server and
+Spring Boot Admin (cf. Sect. 5).
+In addition, we retrieved the current API documen-
+tation of Lakeside Mutual by putting the architecture
+into operation and triggering the generation of the doc-
+umentation using prepared REST requests. At the end
+of this process, we could refer to the current API doc-
+umentations of Lakeside Mutual’sCustomer Core and
+Customer Management Backend (cf. Fig. 3 in Sect. 5),
+which are the two components for which the application
+provides API documentation.
+We then performed the individual generation steps
+of our workﬂow (cf. Sect. 6) based on our reconstructed
+LEMMA models and the case study’s API documenta-
+tion. We illustrate the results of the application of our
+workﬂow as shown in Table 3 using the Lines of Code
+(LoC) metric.
+As Table 3 shows, using the OAS-conform API doc-
+umentation, we were able to generate 171 and 174
+LoC of LEMMA Domain Data and Service ﬁles for the
+26https://github.com/SeelabFhdo/SN2021
+
+
+--- Página 20 ---
+
+20 Sorgalla et al.
+Table 3 Overview of the number of LoC of the diﬀerent model artifacts involved in the LEMMA-based workﬂow.
+Service Type Viewpoint LoC
+Manually Built Models
+All Services LEMMA All 3702
+All Services LEMMA Operation 311
+Customer Core LEMMA All 588
+Customer Core LEMMA Operation 50
+Customer Management Backend LEMMA All 458
+Customer Management Backend LEMMA Operation 49
+API Documentation
+Customer Core OAS/JSON Domain Data & Service 534
+Customer Core LEMMA Domain Data & Service 171
+Customer Management Backend OAS/JSON Domain Data & Service 496
+Customer Management Backend LEMMA Domain Data & Service 174
+Deployment Speciﬁcation
+All Services Docker
+Kubernetes Operation 285
+Customer Core and the Customer Management Back-
+end microservices, respectively. Although the same op-
+erations and parameters for interfaces are present in
+the models generated by our workﬂow and the recon-
+structed LEMMA models, the LoC are higher in our
+reconstructed models. This is due to the fact that, e.g.,
+the operation-related portion of LoC or technology-
+related annotations for databases are present in the
+manual models, but not in the generated ones, since
+no information on this is available from the API docu-
+mentation.
+Regarding the generation of deployment speciﬁca-
+tions, we were able to generate 285 lines of infrastruc-
+ture code for Docker and Kubernetes from the recon-
+structed operation models of the functional microser-
+vices. Teams can abstract from technology-speciﬁc in-
+frastructure code and, in combination with LEMMA’s
+source code generators such as the Java Base Gener-
+ator [60], generate directly executable and deployable
+stubs of their services.
+8 Discussion
+The model-based workﬂow presented in Sect. 6
+addresses the previously identiﬁed challenge areas
+(cf. Sect. 4). In detail, the workﬂow provides means to
+establish a common understanding of architecture in an
+organization scaling to the level of multiple teams for
+the ﬁrst time (CA1) and the complexity of operational
+aspects in microservice engineering (CA2).
+We argue that by documenting the architecture in a
+centralized manner (cf. Subsect. 6.2 and Subsect. 6.3),
+combined with the ability to visualize it (cf. Sub-
+sect. 6.4), teams and higher-level stakeholders, such as
+project sponsors, have a good basis for sharing knowl-
+edge and gaining insight into each other’s development
+artifacts through the inherent abstraction property of
+the models [47].Box-and-line diagrams, in particular,
+have the advantage that people can more easily grasp
+relations between concepts [12].
+Another added value of our approach is the abil-
+ity to seamlessly integrate deployment speciﬁcations
+into architecture models as a LEMMA operation model
+with the possibility to derive deployment conﬁgura-
+tions for heterogeneous deployment technologies, i.e.,
+to generate them for Docker and Kubernetes (cf. Sub-
+sect. 6.6). To this regard, Combemale et al. [12] under-
+line the added value of models to abstract complexity in
+the deployment process making the process more man-
+ageable. However, deployment technologies supported
+by our workﬂow constitute de-facto standards [68],
+LEMMA does limited justice to the heterogeneous tech-
+nology landscape concerning cloud providers. In par-
+ticular, we do not speciﬁcally address cloud-based de-
+ployment platforms such as AWS27 or Azure28. Pre-
+sumably, LEMMA is able to support such technologies
+through speciﬁc technology models (cf. Subsect. 3.1).
+In the future, we plan to address this limitation by pro-
+viding LEMMA technology models and code generators
+for languages targeting theInfrastructure as Code[51]
+paradigm, e.g., Terraform [10]. As a result, LEMMA
+would support model-based deployment to a variety of
+cloud-based deployment platforms.
+In order to implement and take advantage of the
+LEMMA-based workﬂow, team members need to learn
+and use a new technology with LEMMA. As the valida-
+tion (cf. Sect. 7) shows, teams can signiﬁcantly increase
+eﬃciency through the available generation facilities of
+27https://aws.amazon.com/
+28https://azure.microsoft.com/
+
+
+--- Página 21 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 21
+LEMMA. However, we need further empirical evalua-
+tion in practice (cf. Sect. 10) to more accurately assess
+in which cases the eﬃciency gains from better docu-
+mentation, accessible architectural understanding, and
+generationofdeploymentspeciﬁcationsoutweightheef-
+fort required to learn LEMMA and in which cases they
+do not.
+An important aspect on which the eﬃciency of the
+workﬂow depends is the organization-wide agreement
+on the level of detail of the models shared between
+teams. For example, if a very high level of detail is
+agreed upon, i.e., including as much information as pos-
+sible from the source code in the models, as we applied
+to the reconstruction of the case study (cf. Table 3),
+generatedartifactsmustbemorereﬁnedbytheDevOps
+teams, i.e., a higher eﬀort is necessary. This can be seen,
+for example, when looking at the Customer Core Ser-
+vice (cf. 7). The reconstructed model contains consid-
+erably more LoC, e.g. regarding technologies, than the
+generated model. In contrast, if the organization agrees
+on a low level of detail that, e.g., the abstraction from
+technology-related information and, thus, only consid-
+ers technology-agnostic domain, service, and operation
+models (cf. LEMMA-Background-Subsection), very few
+adjustments to the generated models are necessary.
+A technical limitation within the LEMMA-based
+workﬂow is the unidirectional artifact creation.
+Changes to the models currently have to be made by
+the team owning the corresponding microservice. How-
+ever, in order to further extend a shared understanding
+of the architecture as well as to follow DevOps’mini-
+mize communication eﬀortscharacteristic [20], it would
+be beneﬁcial if other teams or stakeholders could re-
+quest editing of services of other teams directly using
+the shared models, e.g., to add an attribute to an in-
+terface operation.
+9 Related Work
+In the following, we describe related work from the ar-
+easofserviceandoperationmodeling,comparablequal-
+itative studies, and workﬂows for DevOps-oriented de-
+velopment of microservice architectures in the context
+of model-driven software engineering.
+MSA Service Modeling Terzić et al. [81] present Mi-
+croBuilder, a tool that enables the modeling and gen-
+eration of microservices. Like LEMMA, MicroDSL is
+based on the Eclipse Modeling Framework. Unlike
+LEMMA, however, MicroBuilder is closely linked to
+Java and Spring as speciﬁc technologies, so that the
+MicroDSL metamodel would have to be adapted for
+new technologies. MicroBuilder also addresses only the
+role of the developer and neglects stakeholders such as
+domain experts or operators. In addition, MicroBuilder
+does not address MSA’s characteristic of having mul-
+tiple teams involved in the development process. An-
+other model-based approach called MicroART [30] is
+provided by Granchelli et al. MicroART contains a DSL
+called MicroARTDSL which aims to capture architec-
+ture information. The purpose of MicroART is to re-
+cover microservice architectures through static and dy-
+namic analysis. As such, MicroART can support or-
+ganizations in raising a common architectural under-
+standing similar to the visualization we proposed in
+Subsect. 6.4. However, MicroART does not provide a
+model-based workﬂow for the teams and lacks the rich
+ecosystem of LEMMA comprising means to also model
+and generate domain data, operational aspects, and dif-
+ferent technologies.
+Qualitative Study Bogner et al. [8] describe a study re-
+lated to our qualitative empirical analysis (cf. Sect. 4)
+that includes 14 interviews with software architects. In
+contrast to our analysis, Bogner et al. do not focus on
+the challenges in the workﬂow of the organizations, but
+on the technologies used and software quality aspects.
+Another interview study was conducted by Haselböck
+et al. [33] focusing on software design aspects such
+as the sizing of microservices. A questionnaire based
+study on Bad Smells in MSA was conducted by Taibi
+et al. [77]. The study touches on organizational aspects
+and is included in our argumentation of the challenges
+(cf. Subsect. 4.4, but due to the study design as a ques-
+tionnaire, the development process as a whole was not
+considered.
+Development WorkﬂowsIn the context of our proposed
+workﬂow (cf. Subsect. 6.1), there are several large-
+scale agile process models or methodologies that can
+foster the development of MSA by multiple DevOps
+teams. Examples include Scrum at Scale [76], the Spo-
+tifyModel[70],orSAFe[65](cf.Subsect.2.5).However,
+these approaches generally only become viable when
+an organization has at least 50 or more developers in-
+volved [17], and are therefore not suitable for SMOs
+facing the challenge of initially scaling their small or-
+ganization from one to two or three teams. In addition,
+the aforementioned approaches address development at
+an organizational level and do not address development
+practices. Therefore, we expect our proposed workﬂow
+(cf. Subsect. 6.1) to integrate well with the stated large-
+scale approaches.
+MSA Operation Modeling The essential deployment
+metamodel (EDMM) [82] is an approach that combines
+
+
+--- Página 22 ---
+
+22 Sorgalla et al.
+existential components of the deployment of a software
+system in a metamodel, taking into account concepts
+such asconﬁguration management[15] andinfrastruc-
+ture as code [51]. EDMM makes a speciﬁc mapping
+concerning the technology used for the software sys-
+tem’s provisioning process based on the metamodel. For
+deploying the microservice application, EDMM sup-
+ports technologies like Puppet 29, Terraform30, AWS
+Cloud Formation31, and Cloudify 32. Unlike EDMM,
+LEMMAaddressesthedeploymentofservice-basedsys-
+tems and their data structures and service composition.
+Besides, EDMM provides mapping concerning speciﬁc
+cloud providers. On the other hand, LEMMA provides
+technology-speciﬁc provisioning artifacts that can be
+used with diﬀerent cloud providers. DICER [1] rep-
+resents an approach based on technology-independent
+models for the generation of infrastructure as code and
+is used to deploy the software system. DICER models
+encapsulate monitoring, self-adaptation, conﬁguration
+management, server deployment, and software system
+deployment. Also, DICER fosters the transformation
+of models into artifacts for service deployment using
+TOSCA33 and other technologies. The functional scope
+of DICER relates exclusively to the provisioning or op-
+eration of the software system. Furthermore, DICER
+does not support the modeling of data structures or
+service composition. Like LEMMA, DICER also pro-
+vides technology-speciﬁc artifacts that can be used for
+the deployment process. Additionally, it also provides
+a graphical representation in the form of UML deploy-
+ment diagrams, which LEMMA does not provide on an
+operational view.
+10 Conclusion and Future Work
+In this paper, we have identiﬁed two key challenge areas
+for SMOs through an empirical analysis of an interview
+study (cf. Sect. 4). First, it is challenging for SMOs to
+develop and maintain a common understanding of ar-
+chitecture in an organization that is scaling to multiple
+teamsfortheﬁrsttimethroughtheapplicationofSMA.
+Second, deployment in particular seems challenging due
+to its complexity, so SMOs tend to constitute special
+operation teams contrary to the microservice ownership
+principle (cf. Subsect. 2.5). This is detrimental to the
+implementation of DevOps practices and the beneﬁts
+hoped for within the teams.
+29https://puppet.com/
+30https://www.terraform.io/
+31https://aws.amazon.com/
+32https://cloudify.co/
+33https://cloudify.co/tosca/
+To address these two challenge areas, we have pre-
+sented a model-driven workﬂow based on LEMMA
+(cf. Sect. 3) for developing microservice architectures
+(cf. Sect. 6) and elaborated on the components we have
+added to LEMMA to support this workﬂow. The com-
+ponents comprise (i) interoperability bridges between
+OpenAPI and LEMMA models (cf. Subsect. 6.2); (ii)
+an extension to the Service Modeling Language to allow
+the import of remote models (cf. Subsect. 6.3); (iii) a
+model processor to visualize microservice architectures
+(cf. Subsect. 6.4); (iv) enhancing the Operation Model-
+ing Language through the ability to import infrastruc-
+tural nodes (cf. Subsect. 6.5); and (v) code generators
+for microservice deployment and operation (cf. Sub-
+sect. 6.6).
+For future work we plan to conduct a qualitative
+observation and interview study which aims to evalu-
+ate the proposed workﬂow in practice. Regarding the
+presented LEMMA extensions, we are going to mature
+the prototypical development and improve accessibility
+for users, e.g. by providing a dashboard. Furthermore,
+we would like to develop LEMMA’s means to support
+a common architectural understanding in an organiza-
+tion not only through the presented visualization but
+also through analytical means such as code metrics.
+References
+1. Artač, M., Borovšak, T., Nitto, E.D., Guerriero, M., Perez-
+Palacin,D.,Tamburri,D.A.:Infrastructure-as-Codefordata-
+intensive architectures: A model-driven development ap-
+proach. In: 2018 IEEE International Conference on Software
+Architecture (ICSA), pp. 156–165. IEEE (2018)
+2. Athanasopoulos, D., Zarras, A.V., Miskos, G., Issarny, V.,
+Vassiliadis, P.: Cohesion-driven decomposition of service in-
+terfaces without access to source code. IEEE Transactions
+on Services Computing8(4), 550–562 (2015). IEEE
+3. Balalaie, A., Heydarnoori, A., Jamshidi, P.: Microservices
+architecture enables DevOps: Migration to a cloud-native
+architecture. IEEE Software 33(3), 42–52 (2016). DOI
+10.1109/MS.2016.64. IEEE
+4. Balalaie, A., Heydarnoori, A., Jamshidi, P.: Migrating to
+cloud-native architectures using microservices: An experi-
+ence report. In: A. Celesti, P. Leitner (eds.) Advances
+in Service-Oriented and Cloud Computing, pp. 201–215.
+Springer, Cham (2016)
+5. Bass, L., Weber, I., Zhu, L.: DevOps: A Software Architect’s
+Perspective, ﬁrst edn. Pearson Education (2015)
+6. Ben-Kiki, O., Evans, C., Ingy döt Net: YAML Ain’t Markup
+Language(YAML)Version1.2.3rdEdition,Patchedat2009-
+10-01. Tech. rep., https://yaml.org (2009)
+7. Bogner, J.: On the evolvability assurance of microservices:
+metrics, scenarios, and patterns. Ph.D. thesis, University of
+Stuttgart (2020)
+8. Bogner, J., Fritzsch, J., Wagner, S., Zimmermann, A.: Mi-
+croservices in industry: Insights into technologies, character-
+istics, and software quality. In: 2019 IEEE International Con-
+ference on Software Architecture Companion (ICSA-C), pp.
+187–195. IEEE (2019). DOI 10.1109/ICSA-C.2019.00041
+
+
+--- Página 23 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 23
+9. Brambilla, M., Cabot, J., Wimmer, M.: Model-Driven Soft-
+ware Engineering in Practice, ﬁrst edn. Morgan & Claypool
+(2012)
+10. Brikman, Y.: Terraform: Up & Running: Writing Infrastruc-
+ture as Code. O’Reilly Media (2019)
+11. Buchgeher, G., Winterer, M., Weinreich, R., Luger, J.,
+Wingelhofer, R., Aistleitner, M.: Microservices in a small de-
+velopment organization. In: A. Lopes, R. de Lemos (eds.)
+Software Architecture, pp. 208–215. Springer International
+Publishing, Cham (2017)
+12. Combemale, B., France, R.B., Jézéquel, J.M., Rumpe, B.,
+Steel, J., Vojtisek, D.: Engineering Modeling Languages:
+Turning Domain Knowledge into Tools, ﬁrst edn. CRC Press
+(2017)
+13. Conboy, K., Carroll, N.: Implementing large-scale agile
+frameworks: challenges and recommendations. IEEE Soft-
+ware 36(2), 44–50 (2019)
+14. Conway, M.E.: How do committees invent? Datamation
+14(4), 28–31 (1968). Thompson Publications
+15. Delaet, T., Joosen, W., Vanbrabant, B.: A survey of system
+conﬁguration tools. In: Proceedings of the 23rd Large Instal-
+lations Systems Administration (LISA) conference, pp. 1–14.
+Usenix association (2010)
+16. Di Francesco, P., Malavolta, I., Lago, P.: Research on ar-
+chitecting microservices: Trends, focus, and potential for in-
+dustrial adoption. In: 2017 IEEE International Conference
+on Software Architecture (ICSA), pp. 21–30. IEEE (2017).
+DOI 10.1109/ICSA.2017.24
+17. Dikert, K., Paasivaara, M., Lassenius, C.: Challenges and
+success factors for large-scale agile transformations: A sys-
+tematic literature review. Journal of Systems and Software
+119, 87–108 (2016)
+18. Dragoni, N., Giallorenzo, S., Lafuente, A.L., Mazzara, M.,
+Montesi, F., Mustaﬁn, R., Saﬁna, L.: Microservices: Yes-
+terday, today, and tomorrow. In: M. Mazzara, B. Meyer
+(eds.) Present and Ulterior Software Engineering, pp. 195–
+216. Springer (2017)
+19. Dragoni, N., Lanese, I., Larsen, S.T., Mazzara, M., Mustaﬁn,
+R., Saﬁna, L.: Microservices: How to make your applica-
+tionscale. In:A.K.Petrenko,A.Voronkov(eds.)Perspectives
+of System Informatics, pp. 95–104. Springer, Cham (2018)
+20. Ebert, C., Gallardo, G., Hernantes, J., Serrano, N.: Devops.
+IEEE Software33(3), 94–100 (2016). DOI 10.1109/MS.2016.
+68
+21. Ecma International: The JSON data interchange syntax.
+Standard ECMA-404, Ecma International (2017)
+22. Ellson, J., Gansner, E., Koutsoﬁos, L., North, S.C., Wood-
+hull, G.: Graphviz— open source graph drawing tools. In:
+P. Mutzel, M. Jünger, S. Leipert (eds.) Graph Drawing,
+pp. 483–484. Springer Berlin Heidelberg, Berlin, Heidelberg
+(2002)
+23. Engel, T., Langermeier, M., Bauer, B., Hofmann, A.: Evalu-
+ation of microservice architectures: A metric and tool-based
+approach. In: J. Mendling, H. Mouratidis (eds.) Information
+Systems in the Big Data Era, pp. 74–89. Springer, Cham
+(2018)
+24. Erl, T.: Service-Oriented Architecture (SOA): Concepts,
+Technology and Design, ﬁrst edn. Prentice Hall (2005)
+25. Evans, E.: Domain-Driven Design, ﬁrst edn. Addison-Wesley
+(2004)
+26. Fielding, R.T.: Architectural styles and the design of
+network-based software architectures. Ph.D. thesis (2000)
+27. Francesco, P.D., Lago, P., Malavolta, I.: Migrating towards
+microservice architectures: An industrial survey. In: 2018
+IEEE International Conference on Software Architecture
+(ICSA), pp. 29–38. IEEE (2018)
+28. Fritzsch, J., Bogner, J., Zimmermann, A., Wagner, S.: From
+monolith to microservices: A classiﬁcation of refactoring ap-
+proaches. In: J.M. Bruel, M. Mazzara, B. Meyer (eds.) Soft-
+ware Engineering Aspects of Continuous Development and
+New Paradigms of Software Production and Deployment, pp.
+128–141. Springer International Publishing, Cham (2019)
+29. Gosling, J., Joy, B., Steele, G., Bracha, G., Buckley, A.,
+Smith, D.: The Java language speciﬁcation: Java se 13 edi-
+tion. Speciﬁcation JSR-388 Java SE 13, Oracle America, Inc.
+(2019)
+30. Granchelli, G., Cardarelli, M., Francesco, P.D., Malavolta, I.,
+Iovino, L., Salle, A.D.: Towards recovering the software ar-
+chitecture of microservice-based systems. In: 2017 IEEE In-
+ternational Conference on Software Architecture Workshops
+(ICSAW), pp. 46–53. IEEE (2017)
+31. Haesen, R., Snoeck, M., Lemahieu, W., Poelmans, S.: On the
+deﬁnition of service granularity and its architectural impact.
+In: Z. Bellahsène, M. Léonard (eds.) Advanced Information
+Systems Engineering, pp. 375–389. Springer, Berlin, Heidel-
+berg (2008)
+32. Haselböck, S., Weinreich, R., Buchgeher, G.: Decision models
+for microservices: Design areas, stakeholders, use cases, and
+requirements. In: A. Lopes, R. de Lemos (eds.) Software
+Architecture, pp. 155–170. Springer, Cham (2017)
+33. Haselböck, S., Weinreich, R., Buchgeher, G.: An expert in-
+terview study on areas of microservice design. In: 2018 IEEE
+11th Conference on Service-Oriented Computing and Appli-
+cations (SOCA), pp. 137–144 (2018)
+34. Haupt, F., Leymann, F., Scherer, A., Vukojevic-Haupt, K.:
+A framework for the structural analysis of REST apis. In:
+2017 IEEE International Conference on Software Architec-
+ture (ICSA), pp. 55–58. Springer (2017)
+35. Heaton, J.: Secondary analysis of qualitative data (1998)
+36. Hirzalla, M., Cleland-Huang, J., Arsanjani, A.: A metrics
+suite for evaluating ﬂexibility and complexity in service ori-
+ented architectures. In: G. Feuerlicht, W. Lamersdorf (eds.)
+Service-Oriented Computing – ICSOC 2008 Workshops, pp.
+41–52. Springer, Berlin, Heidelberg (2009)
+37. Hofmeister, C., Kruchten, P., Nord, R.L., Obbink, H., Ran,
+A., America, P.: A general model of software architecture
+design derived from ﬁve industrial approaches. Journal of
+Systems and Software80(1), 106–126 (2007). Elsevier
+38. ISO/IEC: Systems and software engineering — Systems and
+software Quality Requirements and Evaluation (SQuaRE)
+— System and software quality models. Standard ISO/IEC
+25010:2011(E), International Organization for Standardiza-
+tion/International Electrotechnical Commission (2011)
+39. ISO/IEC/IEEE: Systems and software engineering —
+Architecture description. Standard ISO/IEC/IEEE
+42010:2011(E), International Organization for Standardiza-
+tion/International Electrotechnical Commission/Institute of
+Electrical and Electronics Engineers (2011)
+40. Jézéquel, J.M., Combemale, B., Derrien, S., Guy, C., Ra-
+jopadhye, S.: Bridging the chasm between MDE and the
+world of compilation. Software & Systems Modeling11(4),
+581–597 (2012). DOI 10.1007/s10270-012-0266-8. URL
+https://doi.org/10.1007/s10270-012-0266-8. Springer
+41. Johnson, R.E., Foote, B.: Designing reusable classes. Journal
+of Object-Oriented Programming1(2), 22–35 (1988). SIGS
+Publications
+42. Jongeling, R., Carlson, J., Cicchetti, A.: Impediments to in-
+troducing continuous integration for model-based develop-
+ment in industry. In: 2019 45th Euromicro Conference on
+Software Engineering and Advanced Applications (SEAA),
+pp. 434–441. IEEE (2019). DOI 10.1109/SEAA.2019.00071
+
+
+--- Página 24 ---
+
+24 Sorgalla et al.
+43. Kang, H., Le, M., Tao, S.: Container and microservice driven
+design for cloud infrastructure DevOps. In: 2016 IEEE Inter-
+national Conference on Cloud Engineering (IC2E), pp. 202–
+211. IEEE (2016). DOI 10.1109/IC2E.2016.26
+44. Knoche, H., Hasselbring, W.: Drivers and barriers for mi-
+croservice adoption – a survey among professionals in Ger-
+many. Enterprise Modelling and Information Systems Archi-
+tectures 14(1), 1–35 (2019). German Informatics Society
+45. Kratzke, N., Quint, P.C.: Investigation of impacts on net-
+work performance in the advance of a microservice design.
+In: M. Helfert, D. Ferguson, V. Méndez Muñoz, J. Cardoso
+(eds.) Cloud Computing and Services Science, pp. 187–208.
+Springer, Cham (2017)
+46. Lano, K., Kolahdouz-Rahimi, S.: Model-transformation de-
+sign patterns. IEEE Transactions on Software Engineering
+40(12), 1224–1259 (2014). IEEE
+47. Ludewig, J.: Models in software engineering – an introduc-
+tion. Software and Systems Modeling 2(1), 5–14 (2003).
+DOI 10.1007/s10270-003-0020-3. URL https://doi.org/
+10.1007/s10270-003-0020-3. Springer
+48. Luz, W.P., Pinto, G., Bonifácio, R.: Building a collaborative
+culture: A grounded theory of well succeeded DevOps adop-
+tion in practice. In: Proceedings of the 12th ACM/IEEE
+International Symposium on Empirical Software Engineer-
+ing and Measurement, ESEM ’18, pp. 6:1–6:10. ACM, New
+York, NY, USA (2018). DOI 10.1145/3239235.3240299. URL
+http://doi.acm.org/10.1145/3239235.3240299
+49. Martini, A., Pareto, L., Bosch, J.: Communication factors
+for speed and reuse in large-scale agile software develop-
+ment. In: Proceedings of the 17th International Software
+Product Line Conference, SPLC ’13, p. 42–51. Association
+for Computing Machinery, New York, NY, USA (2013). DOI
+10.1145/2491627.2491642. URL https://doi.org/10.1145/
+2491627.2491642
+50. Michail, D., Kinable, J., Naveh, B., Sichi, J.V.: JGraphT—a
+java library for graph data structures and algorithms. ACM
+Transactions on Mathematical Software46(2), 1–29 (2020).
+DOI 10.1145/3381449. URL https://doi.org/10.1145/
+3381449
+51. Morris, K.: Infrastructure as Code: Managing Servers in the
+Cloud, ﬁrst edn. O’Reilly (2016)
+52. Nadareishvili, I., Mitra, R., McLarty, M., Amundsen, M.: Mi-
+croservice Architecture: Aligning Principles, Practices, and
+Culture, ﬁrst edn. O’Reilly (2016)
+53. Newman, S.: Building Microservices: Designing Fine-Grained
+Systems, ﬁrst edn. O’Reilly (2015)
+54. OMG: OMG Uniﬁed Modeling Language (OMG UML) ver-
+sion 2.5.1. Standard formal/17-12-05, Object Management
+Group (2017)
+55. OpenAPI Initiative: OpenAPI speciﬁcation 3.0.3
+(2020). URL https://github.com/OAI/OpenAPI-
+Specification/blob/master/versions/3.0.3.md
+56. Papazoglou, M.P.: Web services: principles and technology,
+ﬁrst edn. Pearson Education (2008)
+57. Peltonen, S., Mezzalira, L., Taibi, D.: Motivations, beneﬁts,
+and issues for adopting micro-frontends: A multivocal liter-
+ature review. Information and Software Technology 136,
+106571 (2021). DOI https://doi.org/10.1016/j.infsof.2021.
+106571. URL https://www.sciencedirect.com/science/
+article/pii/S0950584921000549. Elsevier
+58. Rademacher, F., Sachweh, S., Zündorf, A.: Towards a UML
+proﬁle for domain-driven design of microservice architec-
+tures. In: A. Cerone, M. Roveri (eds.) Software Engineering
+and Formal Methods, pp. 230–245. Springer, Cham (2018)
+59. Rademacher, F., Sachweh, S., Zündorf, A.: Aspect-oriented
+modeling of technology heterogeneity in Microservice Archi-
+tecture. In: 2019 IEEE International Conference on Software
+Architecture (ICSA), pp. 21–30. IEEE (2019)
+60. Rademacher, F., Sachweh, S., Zündorf, A.: Deriving mi-
+croservice code from underspeciﬁed domain models using
+DevOps-enabled modeling languages and model transforma-
+tions. In: 2020 46th Euromicro Conference on Software En-
+gineering and Advanced Applications (SEAA), pp. 229–236.
+IEEE (2020). DOI 10.1109/SEAA51224.2020.00047
+61. Rademacher, F., Sachweh, S., Zündorf, A.: A model-
+ing method for systematic architecture reconstruction of
+microservice-based software systems. In: S. Nurcan,
+I. Reinhartz-Berger, P. Soﬀer, J. Zdravkovic (eds.) Enter-
+prise, Business-Process and Information Systems Modeling,
+pp. 311–326. Springer (2020)
+62. Rademacher, F., Sorgalla, J., Wizenty, P., Sachweh, S., Zün-
+dorf, A.: Graphical and textual model-driven microservice
+development. In: A. Bucchiarone, N. Dragoni, S. Dustdar,
+P. Lago, M. Mazzara, V. Rivera, A. Sadovykh (eds.) Mi-
+croservices: Science and Engineering, pp. 147–179. Springer
+(2020)
+63. Richards, M.: Microservices vs. Service-Oriented Architec-
+ture, ﬁrst edn. O’Reilly (2016)
+64. Riungu-Kalliosaari, L., Mäkinen, S., Lwakatare, L.E., Tiiho-
+nen, J., Männistö, T.: DevOps adoption beneﬁts and chal-
+lenges in practice: A case study. In: P. Abrahamsson, A. Jedl-
+itschka, A. Nguyen Duc, M. Felderer, S. Amasaki, T. Mikko-
+nen (eds.) Product-Focused Software Process Improvement,
+pp. 590–597. Springer (2016)
+65. Scaled Agile, Inc.: Achieving business agility with safe® 5.0
+(2019)
+66. Schermann,G.,Cito,J.,Leitner,P.:Alltheserviceslargeand
+micro: Revisiting industrial practice in services computing.
+In: A. Norta, W. Gaaloul, G.R. Gangadharan, H.K. Dam
+(eds.) Service-Oriented Computing – ICSOC 2015 Work-
+shops, pp. 36–47. Springer, Berlin, Heidelberg (2016)
+67. Schwaber, K., Beedle, M.: Agile software development with
+Scrum, vol. 1. Prentice Hall Upper Saddle River (2002)
+68. Shah, J., Dubaria, D.: Building modern clouds: using docker,
+kubernetes & google cloud platform. In: 2019 IEEE 9th An-
+nual Computing and Communication Workshop and Confer-
+ence (CCWC), pp. 0184–0189. IEEE (2019)
+69. Shull, F., Singer, J., Sjøberg, D.I.K. (eds.): Guide to Ad-
+vanced Empirical Software Engineering. Springer London
+(2008). DOI 10.1007/978-1-84800-044-5. URLhttps://doi.
+org/10.1007/978-1-84800-044-5
+70. Smite, D., Moe, N.B., Levinta, G., Floryan, M.: Spotify
+guilds: how to succeed with knowledge sharing in large-scale
+agile organizations. IEEE Software36(2), 51–57 (2019)
+71. Sobernig, S., Zdun, U.: Inversion-of-Control layer. In: Pro-
+ceedings of the 15th European Conference on Pattern Lan-
+guages of Programs, EuroPLoP ’10, pp. 1–22. ACM, New
+York, NY, USA (2010). DOI 10.1145/2328909.2328935. URL
+https://doi.org/10.1145/2328909.2328935
+72. Soldani, J., Tamburri, D.A., Heuvel, W.J.V.D.: The pains
+and gains of microservices: A systematic grey litera-
+ture review. Journal of Systems and Software 146,
+215–232 (2018). DOI https://doi.org/10.1016/j.jss.2018.
+09.082. URL http://www.sciencedirect.com/science/
+article/pii/S0164121218302139. Elsevier
+73. Soliman, M., Riebisch, M., Zdun, U.: Enriching architecture
+knowledge with technology design decisions. In: 2015 12th
+Working IEEE/IFIP Conference on Software Architecture,
+pp. 135–144. IEEE (2015). DOI 10.1109/WICSA.2015.14
+74. Sorgalla, J., Sachweh, S., Zündorf, A.: Exploring the mi-
+croservice development process in small and medium-sized
+organizations. In: M. Morisio, M. Torchiano, A. Jedlitschka
+(eds.) Product-Focused Software Process Improvement, pp.
+453–460. Springer International Publishing, Cham (2020)
+
+
+--- Página 25 ---
+
+MDE to Stimulate DevOps Processes in the Context of Microservice Architecture 25
+75. Stocker, M., Zimmermann, O., Lübke, D., Zdun, U., Pau-
+tasso,C.:Interfacequalitypatterns–communicatingandim-
+proving the quality of microservices apis. In: 23rd European
+Conference on Pattern Languages of Programs 2018 (2018).
+DOI 10.1145/3282308.3282319. URL http://eprints.cs.
+univie.ac.at/5661/
+76. Sutherland, J.: The scrum@scale guide version 2.0 (2020)
+77. Taibi, D., Lenarduzzi, V.: On the deﬁnition of microservice
+bad smells. IEEE Software 35(3), 56–62 (2018). DOI 10.
+1109/MS.2018.2141031. IEEE
+78. Taibi, D., Lenarduzzi, V., Pahl, C.: Processes, motivations,
+and issues for migrating to microservices architectures: An
+empirical investigation. IEEE Cloud Computing4(5), 22–32
+(2017). DOI 10.1109/MCC.2017.4250931. IEEE
+79. Taibi, D., Lenarduzzi, V., Pahl, C.: Continuous architect-
+ing with microservices and DevOps: A systematic mapping
+study. In: V.M. Muñoz, D. Ferguson, M. Helfert, C. Pahl
+(eds.) Cloud Computing and Services Science, pp. 126–151.
+Springer, Cham (2019)
+80. Taibi, D., Lenarduzzi, V., Pahl, C.: Microservices Anti-
+patterns: A Taxonomy, pp. 111–128. Springer, Cham (2020)
+81. Terzić, B., Dimitrieski, V., Kordić, S., Milosavljević, G.,
+Luković, I.: Development and evaluation of MicroBuilder: a
+model-driven tool for the speciﬁcation of REST microser-
+vice software architectures. Enterprise Information Systems
+12(8-9), 1034–1057 (2018). DOI 10.1080/17517575.2018.
+1460766. URL https://doi.org/10.1080/17517575.2018.
+1460766. Taylor & Francis
+82. Wurster, M., Breitenbücher, U., Falkenthal, M., Krieger, C.,
+Leymann, F., Saatkamp, K., Soldani, J.: The essential de-
+ployment metamodel: a systematic review of deployment
+automation technologies. SICS Software-Intensive Cyber-
+Physical Systems35(1), 63–75 (2020)
+83. Yin, R.K.: Case Study Research and Applications: Design
+and Methods, 6 edn. SAGE Publications (2017)
+84. Zimmermann, O.: Microservices tenets. Computer Science -
+Research and Development32(3-4), 301–310 (2017). DOI 10.
+1007/s00450-016-0337-0. URL https://doi.org/10.1007/
+s00450-016-0337-0. Springer

@@ -54,6 +54,8 @@ Fazer levantamento bibliográfico inicial no Google Scholar usando as strings de
 
 `textos/monolito-modular/Strings de Busca Scholar.md`
 
+O recorte temporal obrigatório da revisão é de 2021 a 2026.
+
 Registrar os artigos encontrados em:
 
 `dados/literatura/triagem_monolito_modular.csv`
@@ -72,6 +74,7 @@ Registrar os artigos encontrados em:
 ### Revisão de Literatura
 
 - [ ] Buscar artigos no Google Scholar.
+- [ ] Aplicar filtro temporal 2021-2026.
 - [ ] Registrar no CSV de triagem.
 - [ ] Selecionar 5 artigos fundamentais.
 - [ ] Selecionar até 15 artigos complementares.
