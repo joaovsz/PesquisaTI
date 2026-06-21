@@ -1,6 +1,6 @@
 # Backlog - Tema Monolito Modular x Microsserviços
 
-Última atualização: 2026-06-12
+Última atualização: 2026-06-18
 
 Branch atual:
 
@@ -51,23 +51,18 @@ Estudo de caso aplicado, de abordagem mista, combinando:
 
 ## Próximo Passo Imediato
 
-Consolidar a literatura inicial usando:
+Fechar o desenho operacional da pesquisa antes de iniciar a coleta ou aplicar as
+técnicas de análise apresentadas nas Aulas 06 e 07. A sequência está detalhada em:
 
-`textos/monolito-modular/Plano de Consolidacao da Literatura.md`
+`textos/monolito-modular/Plano de Evolucao da Pesquisa.md`
 
-e
+As prioridades imediatas são:
 
-`textos/monolito-modular/Strings de Busca Scholar.md`
-
-O recorte temporal obrigatório da revisão é de 2021 a 2026.
-
-Os artigos encontrados devem ser registrados em:
-
-`dados/literatura/triagem_monolito_modular.csv`
-
-A matriz temática da literatura está em:
-
-`textos/monolito-modular/Matriz de Literatura.md`
+1. definir unidade de análise, períodos de comparação e variáveis;
+2. concluir a revisão de literatura e normalizar as referências;
+3. finalizar questionário, TCLE, plano de extração e dicionário de dados;
+4. realizar o pré-teste;
+5. somente então iniciar a coleta e as análises quantitativa e qualitativa.
 
 ## Tarefas Pendentes
 
@@ -101,15 +96,27 @@ A matriz temática da literatura está em:
 
 ### Introdução
 
-- [ ] Reescrever introdução do zero para o novo tema.
-- [ ] Contextualizar arquitetura corporativa.
-- [ ] Apresentar microsserviços e seus benefícios esperados.
-- [ ] Apresentar problemas de complexidade operacional.
-- [ ] Introduzir monolito modular.
-- [ ] Delimitar o problema no caso de banco de dados compartilhado.
-- [ ] Declarar pergunta de pesquisa.
-- [ ] Declarar objetivo geral e objetivos específicos.
-- [ ] Declarar justificativa acadêmica, prática e social.
+- [x] Reescrever introdução do zero para o novo tema em `PesquisaV1.md`.
+- [x] Contextualizar arquitetura corporativa.
+- [x] Apresentar microsserviços e seus benefícios esperados.
+- [x] Apresentar problemas de complexidade operacional.
+- [x] Introduzir monolito modular.
+- [x] Delimitar o problema no caso de banco de dados compartilhado.
+- [x] Declarar pergunta de pesquisa.
+- [x] Declarar objetivo geral e objetivos específicos.
+- [x] Declarar justificativa acadêmica, prática e social.
+- [x] Declarar hipótese de trabalho como proposição a ser confrontada com os dados.
+- [ ] Revisar a introdução após a conclusão da revisão de literatura.
+
+### Desenho Operacional da Pesquisa
+
+- [ ] Definir a unidade de análise: sistema, módulo, serviço, período e equipe.
+- [ ] Definir se haverá comparação antes/depois ou análise de fatores durante a reestruturação.
+- [ ] Definir período pré-reestruturação, período de transição e período posterior, se aplicável.
+- [ ] Operacionalizar cada conceito da hipótese em variáveis e indicadores observáveis.
+- [ ] Definir população, amostra e critérios de inclusão/exclusão dos participantes.
+- [ ] Adotar desenho misto convergente, com análise quantitativa e qualitativa independente seguida de triangulação.
+- [ ] Definir critérios mínimos de completude e qualidade dos dados corporativos.
 
 ### Metodologia
 
@@ -121,6 +128,10 @@ A matriz temática da literatura está em:
 - [ ] Criar questionário.
 - [ ] Definir critérios de anonimização.
 - [ ] Criar matriz de análise técnico-operacional-econômica.
+- [ ] Elaborar o TCLE e confirmar exigências do comitê de ética da instituição.
+- [ ] Criar cronograma de coleta.
+- [ ] Criar dicionário de dados e regras para valores ausentes.
+- [ ] Realizar pré-teste dos instrumentos e registrar os ajustes.
 
 ### Coleta
 
@@ -129,6 +140,39 @@ A matriz temática da literatura está em:
 - [ ] Aplicar survey, se autorizado.
 - [ ] Consolidar respostas.
 - [ ] Cruzar percepção da equipe com métricas operacionais.
+
+### Análise Quantitativa - Aula 06
+
+- [ ] Validar tipos, duplicidades, valores ausentes e consistência temporal do dataset.
+- [ ] Produzir frequências e percentuais para variáveis categóricas.
+- [ ] Produzir mediana, intervalo interquartil, média e desvio padrão quando adequados.
+- [ ] Normalizar métricas por período, módulo ou volume de trabalho quando necessário.
+- [ ] Criar pelo menos duas visualizações alinhadas à pergunta de pesquisa.
+- [ ] Avaliar testes inferenciais somente após verificar tamanho da amostra, independência e pressupostos.
+- [ ] Evitar interpretar correlação como causalidade.
+- [ ] Redigir resultados quantitativos separando descrição de interpretação.
+
+### Análise Qualitativa - Aula 07
+
+- [ ] Preparar corpus anonimizado das respostas abertas ou entrevistas autorizadas.
+- [ ] Definir unidade de codificação e elaborar codebook inicial.
+- [ ] Realizar codificação inicial linha a linha.
+- [ ] Agrupar códigos em categorias relacionadas às dimensões técnica, operacional e econômica.
+- [ ] Procurar casos negativos ou evidências que contradigam a hipótese.
+- [ ] Validar uma amostra da codificação por revisão de outra pessoa, se viável.
+- [ ] Selecionar citações anonimizadas sem permitir identificação indireta.
+- [ ] Manter trilha de auditoria das decisões de codificação.
+
+### Integração, Resultados e Discussão
+
+- [ ] Triangular métricas, respostas dos profissionais, documentos internos e literatura.
+- [ ] Classificar convergências, divergências e evidências insuficientes.
+- [ ] Preencher a matriz final de decisão arquitetural.
+- [ ] Redigir a seção de resultados sem antecipar interpretações causais.
+- [ ] Discutir os achados à luz da revisão de literatura.
+- [ ] Revisitar a hipótese: sustentada, parcialmente sustentada ou não sustentada.
+- [ ] Declarar limitações, validade e possibilidade de transferência dos achados.
+- [ ] Redigir conclusão e recomendações restritas ao caso estudado.
 
 ## Dados Possíveis do Azure DevOps
 
@@ -158,6 +202,8 @@ A matriz temática da literatura está em:
 |---|---|
 | `textos/monolito-modular/Registro de Viabilidade e Autorizacao.md` | Documenta viabilidade, autorizações e limites informados pelo tech lead |
 | `textos/monolito-modular/Protocolo Metodologico Inicial.md` | Define desenho metodológico, fontes de dados, métricas e estratégia de análise |
+| `textos/monolito-modular/Contextualizacao do Estudo e Diretrizes para Pesquisa.md` | Registra o contexto corporativo, o desenho ajustado, as perguntas candidatas e os limites das conclusões |
+| `textos/monolito-modular/Plano de Evolucao da Pesquisa.md` | Organiza as fases necessárias entre o desenho operacional, a coleta, a análise e a redação final |
 
 ## Prompt Sugerido Para a Próxima Sessão
 
