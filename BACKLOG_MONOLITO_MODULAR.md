@@ -1,6 +1,6 @@
 # Backlog - Tema Monolito Modular x Microsserviços
 
-Última atualização: 2026-06-18
+Última atualização: 2026-06-25
 
 Branch atual:
 
@@ -16,13 +16,25 @@ Recomeçar o projeto de pesquisa com o tema de reestruturação arquitetural ent
 
 Análise de fatores técnicos, operacionais e econômicos na reestruturação de microsserviços para monolito modular em um sistema corporativo.
 
-## Pergunta de Pesquisa Provisória
+## Pergunta de Pesquisa Principal (atualizada em 2026-06-25)
 
-Quais fatores técnicos, operacionais e econômicos influenciam a decisão de migrar de uma arquitetura baseada em microsserviços para um monolito modular em sistemas corporativos?
+**Quais mudanças nas práticas de desenvolvimento e na percepção da equipe são observadas durante a reestruturação de microsserviços para monolito modular em um sistema corporativo com banco de dados compartilhado?**
 
-## Variante Mais Aderente ao Contexto Real
+> Respondida por: survey com os 9 desenvolvedores com experiência em ambas as arquiteturas
+> + métricas comparadas entre GitLab (legado) e Azure DevOps (CORE Postalis)
 
-Como fatores técnicos, operacionais e econômicos influenciam a reestruturação arquitetural de microsserviços para monolito modular em um sistema corporativo com banco de dados compartilhado?
+## Pergunta Secundária (entrevista com liderança)
+
+**Quais fatores técnicos, operacionais e econômicos influenciaram a decisão de reestruturar a arquitetura de microsserviços para monolito modular?**
+
+> Respondida por: entrevista semiestruturada com tech lead, gerente e/ou coordenador
+
+## Pergunta de Pesquisa Anterior (substituída)
+
+~~Quais fatores técnicos, operacionais e econômicos influenciam a decisão de migrar de uma arquitetura baseada em microsserviços para um monolito modular em sistemas corporativos?~~
+
+> Substituída porque os fatores de decisão já estão documentados nos 32 ADRs e o foco
+> do estudo empírico passa a ser a percepção da equipe e as métricas de processo.
 
 ## Justificativa Inicial
 
@@ -91,8 +103,11 @@ As prioridades imediatas são:
 - [x] Buscar mais fontes sobre banco de dados compartilhado em microsserviços.
 - [x] Buscar literatura sobre decisões arquiteturais.
 - [x] Registrar busca complementar em `textos/monolito-modular/Relatorio de Busca Complementar.md`.
+- [ ] Revisar corpus à luz da pergunta principal atualizada: incluir literatura sobre **percepção de desenvolvedores** e **métricas de processo de software** em transições arquiteturais.
+- [ ] Buscar literatura sobre surveys de percepção técnica (developer experience, cognitive load, coordination cost).
 - [ ] Normalizar referências principais em ABNT.
 - [ ] Escrever `textos/monolito-modular/Revisao de Literatura.md`.
+- [ ] Usar skill `ars-lit-review` ou `ars-survey-writing` do plugin `academic-research` para auxiliar na escrita (instalar via `claude plugin install academic-research`).
 
 ### Introdução
 
@@ -135,7 +150,13 @@ As prioridades imediatas são:
 
 ### Coleta
 
-- [ ] Extrair dados do Azure DevOps, se autorizado.
+- [x] Extrair dados do Azure DevOps (inventário completo em `textos/monolito-modular/Inventario ADO - Nova Arquitetura (CORE Postalis).md`).
+- [x] Extrair dados do GitLab (inventário completo em `textos/monolito-modular/Inventario GitLab - Arquitetura Anterior.md`).
+- [x] Identificar e confirmar composição completa da equipe (10 pessoas: 9 ativas + 1 estagiária).
+- [x] Confirmar sobreposição legado → CORE: 100% dos 9 membros ativos aparecem nos dois sistemas.
+- [x] Mapear experiência legado de cada membro por repositório GitLab (MRs + commits confirmados via API).
+- [x] Confirmar marcos de período P2/P3 via PRs e ADRs do ADO (sem necessidade de confirmação com tech lead).
+- [x] Confirmar stack tecnológico: auth própria (JWT, sem OAuth2/Keycloak), biometria Regula, Spring Modulith Event Publication Registry (sem Azure Service Bus).
 - [ ] Agregar dados por módulo, período ou tipo de item.
 - [ ] Aplicar survey, se autorizado.
 - [ ] Consolidar respostas.
@@ -204,11 +225,30 @@ As prioridades imediatas são:
 | `textos/monolito-modular/Protocolo Metodologico Inicial.md` | Define desenho metodológico, fontes de dados, métricas e estratégia de análise |
 | `textos/monolito-modular/Contextualizacao do Estudo e Diretrizes para Pesquisa.md` | Registra o contexto corporativo, o desenho ajustado, as perguntas candidatas e os limites das conclusões |
 | `textos/monolito-modular/Plano de Evolucao da Pesquisa.md` | Organiza as fases necessárias entre o desenho operacional, a coleta, a análise e a redação final |
+| `textos/monolito-modular/Especificacao da Coleta.md` | Fecha o escopo operacional da coleta com períodos, população, inventário de campos e variáveis |
+
+## Plugin de Pesquisa Acadêmica
+
+**academic-research** — Claude Code plugin com 8 skills para pesquisa acadêmica.
+- Instalação: `claude plugin install academic-research`
+- Repositório: https://github.com/JeanDiable/academic-research-plugin
+- Skills úteis para este projeto:
+  - `ars-lit-review` — busca em arXiv/Semantic Scholar/DBLP, mapeamento de gaps
+  - `ars-survey-writing` — taxonomia e escrita de survey
+  - `ars-paper-polish` — revisão estilo meta-review de drafts
+  - `ars-citation` — inserção automática de citações BibTeX
 
 ## Prompt Sugerido Para a Próxima Sessão
 
 ```text
-Use $academic-research-suite: ars-lit-review
+Estamos na branch tema-monolito-modular. Leia BACKLOG_MONOLITO_MODULAR.md.
 
-Estamos na branch tema-monolito-modular. Leia BACKLOG_MONOLITO_MODULAR.md, textos/monolito-modular/Matriz de Literatura.md e textos/monolito-modular/Relatorio de Busca Complementar.md. Ajude a escrever a revisão inicial de literatura para o tema: fatores técnicos, operacionais e econômicos na migração de microsserviços para monolito modular em sistema corporativo com banco compartilhado.
+A pergunta de pesquisa principal foi atualizada para:
+"Quais mudanças nas práticas de desenvolvimento e na percepção da equipe são
+observadas durante a reestruturação de microsserviços para monolito modular em
+um sistema corporativo com banco de dados compartilhado?"
+
+Leia textos/monolito-modular/Matriz de Literatura.md e Relatorio de Busca Complementar.md.
+Identifique lacunas no corpus atual relacionadas à percepção de desenvolvedores e
+métricas de processo em transições arquiteturais, e auxilie a expandir a revisão de literatura.
 ```
