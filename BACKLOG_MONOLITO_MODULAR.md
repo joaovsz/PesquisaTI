@@ -14,7 +14,7 @@ Recomeçar o projeto de pesquisa com o tema de reestruturação arquitetural ent
 
 ## Tema Provisório
 
-Análise de fatores técnicos, operacionais e econômicos na reestruturação de microsserviços para monolito modular em um sistema corporativo.
+Mudanças nas práticas de desenvolvimento e na percepção da equipe durante a reestruturação de microsserviços para monolito modular em um sistema corporativo.
 
 ## Pergunta de Pesquisa Principal (atualizada em 2026-06-25)
 
@@ -49,7 +49,7 @@ O tema foi validado com o tech lead como viável para estudo acadêmico, desde q
 
 ## Hipótese Inicial
 
-Em sistemas corporativos nos quais microsserviços compartilham o mesmo banco de dados e não possuem autonomia operacional plena, a adoção de monolito modular pode reduzir complexidade operacional, custos de manutenção e esforço de coordenação sem eliminar a modularidade interna do sistema.
+Em sistemas corporativos nos quais microsserviços compartilham o mesmo banco de dados e não possuem autonomia operacional plena, a reestruturação para monolito modular tende a ser percebida pela equipe como uma alternativa capaz de reduzir complexidade de coordenação, acoplamento operacional e esforço de manutenção sem eliminar a modularidade interna do sistema.
 
 ## Tipo de Pesquisa Proposto
 
@@ -63,18 +63,20 @@ Estudo de caso aplicado, de abordagem mista, combinando:
 
 ## Próximo Passo Imediato
 
-Fechar o desenho operacional da pesquisa antes de iniciar a coleta ou aplicar as
-técnicas de análise apresentadas nas Aulas 06 e 07. A sequência está detalhada em:
+Após o alinhamento do `PesquisaV2.md` à pergunta principal atualizada e ao retorno
+do professor, o próximo passo é separar a base teórica em um capítulo próprio e
+fechar os instrumentos metodológicos antes de iniciar novas análises. A sequência
+está detalhada em:
 
 `textos/monolito-modular/Plano de Evolucao da Pesquisa.md`
 
 As prioridades imediatas são:
 
-1. definir unidade de análise, períodos de comparação e variáveis;
-2. concluir a revisão de literatura e normalizar as referências;
+1. escrever `textos/monolito-modular/Revisao de Literatura.md` como capítulo separado;
+2. revisar corpus à luz da pergunta principal atualizada, incluindo percepção de desenvolvedores e métricas de processo;
 3. finalizar questionário, TCLE, plano de extração e dicionário de dados;
 4. realizar o pré-teste;
-5. somente então iniciar a coleta e as análises quantitativa e qualitativa.
+5. somente então iniciar a coleta definitiva e as análises quantitativa e qualitativa.
 
 ## Tarefas Pendentes
 
@@ -106,12 +108,13 @@ As prioridades imediatas são:
 - [ ] Revisar corpus à luz da pergunta principal atualizada: incluir literatura sobre **percepção de desenvolvedores** e **métricas de processo de software** em transições arquiteturais.
 - [ ] Buscar literatura sobre surveys de percepção técnica (developer experience, cognitive load, coordination cost).
 - [ ] Normalizar referências principais em ABNT.
-- [ ] Escrever `textos/monolito-modular/Revisao de Literatura.md`.
+- [x] Escrever versão inicial de `textos/monolito-modular/Revisao de Literatura.md`.
 - [ ] Usar skill `ars-lit-review` ou `ars-survey-writing` do plugin `academic-research` para auxiliar na escrita (instalar via `claude plugin install academic-research`).
 
 ### Introdução
 
-- [x] Reescrever introdução do zero para o novo tema em `PesquisaV1.md`.
+- [x] Reescrever introdução do zero para o novo tema em `PesquisaV2.md`.
+- [x] Alinhar `PesquisaV2.md` à pergunta principal atualizada e ao retorno do professor.
 - [x] Contextualizar arquitetura corporativa.
 - [x] Apresentar microsserviços e seus benefícios esperados.
 - [x] Apresentar problemas de complexidade operacional.
